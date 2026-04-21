@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+numpy
+scipy
+pywavelets
+reedsolo
+librosa
+matplotlib
+pillow

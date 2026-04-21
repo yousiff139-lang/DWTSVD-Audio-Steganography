@@ -1,0 +1,9 @@
+{
+  "name": "dwtsvd.proj-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm install --prefix frontend && (if not exist venv python -m venv venv) && venv\\Scripts\\pip install -r backend\\requirements.txt",
+    "dev": "npm --prefix frontend run dev"
+  }
+}
