@@ -79,7 +79,7 @@ In audio forensics, Lin et al. [16] developed a CNN-based detector presented at 
 
 The proposed framework addresses detection resistance through two complementary mechanisms: ChaCha20 index scattering (Section 3.2) disrupts spatial correlations exploited by CNN detectors, while QIM embedding in the SVD domain (Section 3.3) avoids the sample-pair artifacts targeted by SPA.
 
-Table A. Summary comparison of related methods and proposed framework components.
+Table 1. Summary comparison of related methods and proposed framework components.
 | Component | Prior Work | Proposed Framework |
 |---|---|---|
 | Embedding domain | Single (time OR transform) | Dual-mode (both) |
@@ -251,9 +251,9 @@ Each DWT approximation block is mapped to its corresponding audio segment. Due t
 
 where Δ_base = 0.08, η(i) ∈ [0, 1] is the normalized masking energy for block i, α_min = 0.4 constrains quiet regions, and α_max = 1.8 permits deeper embedding in masked regions. Header blocks (indices 0–31) always use the fixed Δ_base to ensure deterministic header extraction. For data blocks, Δ_adaptive(i) is recomputed by the receiver from the stego-audio signal; because embedding perturbations are small relative to signal energy, the masking profile computed from the stego signal closely matches that of the cover.
 
-[Fig. 6]
+[Fig. 4]
 
-Figure 6 compares the SNR performance of the proposed DWT-SVD approach against prior DWT-SVD embedding techniques [4,5,10], demonstrating competitive signal quality while supporting dual-mode operation and psychoacoustic adaptation.
+Figure 4 compares the SNR performance of the proposed DWT-SVD approach against prior DWT-SVD embedding techniques [4,5,10], demonstrating competitive signal quality while supporting dual-mode operation and psychoacoustic adaptation.
 
 4. Results and discussion
 
@@ -261,7 +261,7 @@ All experiments used the complete 70-track EBU SQAM forensic corpus [9]. Each au
 
 4.1. Experimental setup
 
-Table B. Implementation parameters.
+Table 2. Implementation parameters.
 | Parameter | Value |
 |---|---|
 | DWT wavelet | Haar, level 2 |
@@ -313,7 +313,7 @@ A BER of 0% indicates perfect payload recovery; BER above 25% indicates performa
 
 4.3. Imperceptibility results
 
-Table C. Imperceptibility summary across the 70-track SQAM corpus.
+Table 3. Imperceptibility summary across the 70-track SQAM corpus.
 | Metric | DWT-SVD Pipeline | Adaptive LSB Pipeline |
 |---|---|---|
 | Mean SNR (dB) | 68.2 | 94.9 |
@@ -329,23 +329,23 @@ Confidence intervals were computed using bootstrap resampling with 10,000 iterat
 
 The DWT-SVD pipeline achieves mean SNR of 68.2 dB with tight clustering (σ = 1.8 dB). All 70 tracks exceed 65 dB. This performance is consistent with the low embedding density: a 1.25 KiB payload embedded across 1.32 million stereo samples perturbs only one singular value per 16-coefficient block by at most Δ/2 = 0.04.
 
-The adaptive LSB pipeline exhibits broader SNR variation reflecting the tier allocation mechanism. At a Tier 3 sample near the minimum active amplitude (≈ 4,096), SNR is approximately 53.5 dB; at full scale (32,767), SNR reaches 71.6 dB. The corpus-wide mean of 94.9 dB reflects the predominance of Tier 3 samples. The SNR distributions for both pipelines are shown in Figure 4.
+The adaptive LSB pipeline exhibits broader SNR variation reflecting the tier allocation mechanism. At a Tier 3 sample near the minimum active amplitude (≈ 4,096), SNR is approximately 53.5 dB; at full scale (32,767), SNR reaches 71.6 dB. The corpus-wide mean of 94.9 dB reflects the predominance of Tier 3 samples. The SNR distributions for both pipelines are shown in Figure 5.
 
-[Fig. 4]
+[Fig. 5]
 
-Figure 4 shows the SNR distribution across the 70-track corpus. DWT-SVD values cluster tightly above 65 dB. LSB values are more broadly distributed, with a mean of 94.9 dB.
+Figure 5 shows the SNR distribution across the 70-track corpus. DWT-SVD values cluster tightly above 65 dB. LSB values are more broadly distributed, with a mean of 94.9 dB.
 
-Figure 7 provides spectral evidence of embedding transparency. Panels (a) and (b) show spectrograms of original and DWT-SVD stego-audio, which are visually indistinguishable. Panel (c) amplifies the embedding residual by 1000×, revealing modifications concentrated below 4 kHz — consistent with level-2 DWT approximation subband localization.
+Figure 6 provides spectral evidence of embedding transparency. Panels (a) and (b) show spectrograms of original and DWT-SVD stego-audio, which are visually indistinguishable. Panel (c) amplifies the embedding residual by 1000×, revealing modifications concentrated below 4 kHz — consistent with level-2 DWT approximation subband localization.
 
-[Fig. 7]
+[Fig. 6]
 
-Figure 7 displays spectrograms of: (a) the original audio, (b) the DWT-SVD stego-audio, and (c) the embedding residual amplified by 1000×. Differences are confined to the low-frequency region below 4 kHz, corresponding to the level-2 DWT approximation subband.
+Figure 6 displays spectrograms of: (a) the original audio, (b) the DWT-SVD stego-audio, and (c) the embedding residual amplified by 1000×. Differences are confined to the low-frequency region below 4 kHz, corresponding to the level-2 DWT approximation subband.
 
 4.4. Comparative analysis
 
-Table 1 compares the proposed framework against representative state-of-the-art methods. The watermarking benchmark by Bhat et al. [4] (> 20 dB SNR, 45.9 bps) is excluded to avoid cross-domain comparison bias; their work establishes frequency-domain robustness expectations discussed in the text.
+Table 4 compares the proposed framework against representative state-of-the-art methods. The watermarking benchmark by Bhat et al. [4] (> 20 dB SNR, 45.9 bps) is excluded to avoid cross-domain comparison bias; their work establishes frequency-domain robustness expectations discussed in the text.
 
-Table 1. Comparative analysis against state-of-the-art audio steganography methods.
+Table 4. Comparative analysis against state-of-the-art audio steganography methods.
 | Method | Domain | Capacity | SNR (dB) | Robustness (MP3-128) |
 |---|---|---|---|---|
 | Nasr et al. [6] | ISTFT+Chaos | Image payload | 91.2 (PSNR) | Not tested |
@@ -377,7 +377,7 @@ p̂ = (P_even − P_odd) / (P_even + P_odd)     (22)
 
 where P_even and P_odd denote the frequencies of even and odd sample-pair differences, respectively. The SPA estimator reported a mean embedding rate of 4.2% (range: 3.9%–4.5%) — indistinguishable from the baseline rate observed on unmodified cover audio.
 
-Table 2. Steganalysis results across payload densities (70-track SQAM corpus).
+Table 5. Steganalysis results across payload densities (70-track SQAM corpus).
 | Payload density (%) | bpsp | Mean χ²(127) | Mean p-value | SPA est. (%) | Detection |
 |---|---|---|---|---|---|
 | 10 | 0.003 | 131.2 | 0.38 | 4.1 | Failed |
@@ -398,15 +398,15 @@ To isolate the contribution of ChaCha20 index scattering to detection resistance
 
 **Limitation.** The Lin et al. [16] architecture dates from 2019. Post-2022 attention-based and transformer-driven steganalysis models may achieve higher detection rates against dispersed embedding patterns. Evaluation against such architectures is a priority for future work. The present results should be interpreted as demonstrating the effectiveness of ChaCha20 scattering against convolutional feature extraction specifically, not as a claim of universal detection resistance.
 
-[Fig. 5]
+[Fig. 7]
 
-Figure 5 compares CNN detection accuracy with and without ChaCha20 scattering. Static embedding yields 92.0% accuracy; ChaCha20-scattered embedding yields 51.4%, indistinguishable from chance.
+Figure 7 compares CNN detection accuracy with and without ChaCha20 scattering. Static embedding yields 92.0% accuracy; ChaCha20-scattered embedding yields 51.4%, indistinguishable from chance.
 
 4.6. Robustness testing
 
 The DWT-SVD pipeline was evaluated under additive white Gaussian noise (AWGN) and lossy codec compression (MP3 at 64 and 128 kbps; Opus at 64, 96, and 128 kbps).
 
-Table 3. Bit error rate under lossy compression and AWGN attacks (DWT-SVD pipeline, Δ = 0.08).
+Table 6. Bit error rate under lossy compression and AWGN attacks (DWT-SVD pipeline, Δ = 0.08).
 | Attack type | Pre-RS BER (%) | Post-RS BER (%) | Payload status |
 |---|---|---|---|
 | AWGN (15 dB SNR) | 12.1 | 0.0 | Fully recovered |

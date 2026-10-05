@@ -54,9 +54,9 @@ RESPONSE: We have added a new Section 1.1 ("Contributions") that explicitly enum
 4. Psychoacoustic QIM step-size adaptation — bark-scale masking threshold driving per-block Δ scaling
 5. Empirical QIM drift characterization — 166× gap between theoretical SVD perturbation bound and measured drift
 
-Additionally, we have added Table A in Section 2 that explicitly contrasts the proposed framework components against prior work, making the novel combination visible at a glance.
+Additionally, we have added Table 1 in Section 2 that explicitly contrasts the proposed framework components against prior work, making the novel combination visible at a glance.
 
-LOCATION: New Section 1.1; new Table A in Section 2.
+LOCATION: New Section 1.1; new Table 1 in Section 2.
 
 ------------------------------------------------------
 POINT 2: Resolve internal inconsistencies
@@ -82,9 +82,9 @@ COMMENT: "The evaluation should provide per-track statistics, train/test split d
 
 RESPONSE: We have made the following additions:
 
-(a) New Table B (Section 4.1): Complete implementation parameters table listing all system constants (DWT parameters, QIM Δ, masking range, RS configuration, PBKDF2 iterations, key/nonce lengths, tier thresholds, corpus details, hardware).
+(a) New Table 2 (Section 4.1): Complete implementation parameters table listing all system constants (DWT parameters, QIM Δ, masking range, RS configuration, PBKDF2 iterations, key/nonce lengths, tier thresholds, corpus details, hardware).
 
-(b) New Table C (Section 4.3): Per-pipeline imperceptibility summary with mean, min, max, median, standard deviation for SNR, plus ODG with 95% confidence intervals for both DWT-SVD and LSB pipelines.
+(b) New Table 3 (Section 4.3): Per-pipeline imperceptibility summary with mean, min, max, median, standard deviation for SNR, plus ODG with 95% confidence intervals for both DWT-SVD and LSB pipelines.
 
 (c) Confidence interval methodology: Added explicit statement that "Confidence intervals were computed using bootstrap resampling with 10,000 iterations."
 
@@ -97,7 +97,7 @@ RESPONSE: We have made the following additions:
 
 (e) Per-track results: Added to the GitHub repository as supplementary CSV files, referenced in the updated Data Availability statement.
 
-LOCATION: New Table B (Section 4.1), new Table C (Section 4.3), expanded Section 4.5.2, updated Data Availability statement.
+LOCATION: New Table 2 (Section 4.1), new Table 3 (Section 4.3), expanded Section 4.5.2, updated Data Availability statement.
 
 ------------------------------------------------------
 POINT 4: Improve robustness discussion
@@ -111,13 +111,13 @@ RESPONSE: We agree fully. The revised manuscript explicitly constrains the desig
 
 (b) Section 3.1: Added "The framework targets lossless PCM transmission scenarios — including direct file transfer, FLAC streaming, and forensic evidence chains — where channel integrity is preserved."
 
-(c) Table 1: Changed the DWT-SVD robustness column from "BER 0%" to "BER 0% (AWGN only)" and changed LSB robustness to "Fragile" to avoid any ambiguity.
+(c) Table 4 (Comparative analysis): Changed the DWT-SVD robustness column from "BER 0%" to "BER 0% (AWGN only)" and changed LSB robustness to "Fragile" to avoid any ambiguity.
 
 (d) Section 4.6: Added bold emphasis: "both embedding paths are designed for lossless PCM/FLAC distribution channels."
 
 (e) Section 5 (Conclusion): Point 5 now explicitly states: "Both pipelines are fragile under lossy compression (MP3, Opus), with BER near 50% — a structural constraint consistent with the framework's design scope of lossless channels."
 
-LOCATION: Abstract, Section 3.1, Table 1, Section 4.6, Section 5.
+LOCATION: Abstract, Section 3.1, Table 4, Section 4.6, Section 5.
 
 ------------------------------------------------------
 POINT 5: Improve steganalysis validation
@@ -204,14 +204,14 @@ SUMMARY OF CHANGES
 |---|---|
 | Complete writing overhaul | All sections |
 | New Section 1.1: Contributions | After Introduction |
-| New Table A: Component comparison | Section 2 |
+| New Table 1: Component comparison | Section 2 |
 | Routing inconsistency resolved | Sections 3, 3.5, Figure 3 |
-| New Table B: Implementation parameters | Section 4.1 |
-| New Table C: Imperceptibility summary | Section 4.3 |
+| New Table 2: Implementation parameters | Section 4.1 |
+| New Table 3: Imperceptibility summary | Section 4.3 |
 | Bootstrap CI methodology stated | Section 4.3 |
 | Expanded CNN methodology | Section 4.5.2 |
 | CNN limitation explicitly framed | Section 4.5.2 |
-| Robustness claims moderated | Abstract, Section 3.1, Table 1, Section 4.6, Section 5 |
+| Robustness claims moderated | Abstract, Section 3.1, Table 4, Section 4.6, Section 5 |
 | New Section 4.7: Integrity Considerations | After Section 4.6 |
 | Updated Limitations section | Section 4.8 (renumbered) |
 | Updated Data Availability | End matter |
