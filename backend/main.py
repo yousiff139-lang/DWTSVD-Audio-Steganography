@@ -6,6 +6,7 @@ import librosa
 import soundfile as sf
 import numpy as np
 import io
+import os
 
 app = FastAPI()
 
@@ -28,6 +29,9 @@ async def encode(
 ):
     audio_bytes = await cover_audio.read()
     type_bytes = payload_type.encode('utf-8')
+    
+    salt = os.urandom(16)
+    nonce = os.urandom(16)
 
     if payload_type == "text":
         # ── Text: DWT-SVD embedding (small payload, frequency-domain) ──
@@ -45,7 +49,7 @@ async def encode(
         num_blocks = approx_len // 16
         avail_bits = max(0, num_blocks - 32)
         avail_raw = avail_bits // 8
-        capacity = int(avail_raw * (205 / 255)) - len(type_bytes) - 1
+        capacity = int(avail_raw * 0.5) - len(type_bytes) - 1
         if len(compressed) > capacity:
             raise HTTPException(
                 status_code=400,
@@ -53,44 +57,47 @@ async def encode(
             )
 
         try:
-            stego_audio, snr = embed_data(y, full_payload, key=chaos_key)
+            stego_audio, snr = embed_data(y, full_payload, key=chaos_key, salt=salt, nonce=nonce)
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
 
         out_buffer = io.BytesIO()
         sf.write(out_buffer, stego_audio, sr, format='WAV', subtype='PCM_16')
+        
+        # Append salt and nonce to the end of the file
+        out_buffer.seek(0, io.SEEK_END)
+        out_buffer.write(salt)
+        out_buffer.write(nonce)
         out_buffer.seek(0)
 
     elif payload_type in ("image", "audio"):
         # ── Image/Audio: LSB embedding (large payload, lossless) ──
         import zlib
         raw_bytes = await payload_file.read()
-        # Compress payload (huge savings for PNGs/BMPs, modest for JPEGs)
+        # Compress payload
         compressed = zlib.compress(raw_bytes, level=9)
         print(f"[LSB] Original: {len(raw_bytes)} -> Compressed: {len(compressed)} ({100*len(compressed)//len(raw_bytes)}%)")
         full_payload = bytes([len(type_bytes)]) + type_bytes + compressed
 
-        # Read audio as int16 (required for lossless LSB)
+        # Read audio as int16
         audio_int16, sr = sf.read(io.BytesIO(audio_bytes), dtype='int16')
         
-        # Force STEREO for 2x capacity: duplicate mono → stereo
+        # Force STEREO
         if audio_int16.ndim == 1:
             audio_int16 = np.column_stack([audio_int16, audio_int16])
-        
-        # Flatten all channels into one long sample array for max capacity
-        flat_samples = audio_int16.flatten()
 
         try:
-            effective_sr = sr * audio_int16.shape[1]
-            stego_flat, snr = lsb_embed(flat_samples, full_payload, key=chaos_key, capacity_sample_rate=effective_sr)
+            stego_int16, snr = lsb_embed(audio_int16, full_payload, key=chaos_key, salt=salt, nonce=nonce)
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
-
-        # Reshape back to stereo
-        stego_int16 = stego_flat.reshape(-1, audio_int16.shape[1])
         
         out_buffer = io.BytesIO()
         sf.write(out_buffer, stego_int16, sr, format='WAV', subtype='PCM_16')
+        
+        # Append metadata
+        out_buffer.seek(0, io.SEEK_END)
+        out_buffer.write(salt)
+        out_buffer.write(nonce)
         out_buffer.seek(0)
 
     else:
@@ -111,28 +118,31 @@ async def decode(
     chaos_key: str = Form("secret")
 ):
     audio_bytes = await stego_audio.read()
+    
+    if len(audio_bytes) < 32:
+        raise HTTPException(status_code=400, detail="Invalid audio file (too short for metadata).")
+        
+    salt = audio_bytes[-32:-16]
+    nonce = audio_bytes[-16:]
 
     try:
-        # Read as int16 (needed for both LSB check and DWT-SVD fallback)
         audio_int16, sr = sf.read(io.BytesIO(audio_bytes), dtype='int16')
         
-        # Flatten stereo to match how we embedded (all channels as one stream)
-        flat_for_lsb = audio_int16.flatten()
+        if audio_int16.ndim == 1:
+            audio_int16 = np.column_stack([audio_int16, audio_int16])
 
-        # ── Try LSB extraction first (image/audio payloads) ──
-        lsb_result = lsb_extract(flat_for_lsb, key=chaos_key)
+        # ── Try LSB extraction first ──
+        lsb_result = lsb_extract(audio_int16, key=chaos_key, salt=salt, nonce=nonce)
 
         if lsb_result is not None:
             type_len = lsb_result[0]
             payload_type = lsb_result[1:1+type_len].decode('utf-8')
             compressed_payload = lsb_result[1+type_len:]
             
-            # Decompress the payload
             import zlib
             actual_payload = zlib.decompress(compressed_payload)
 
             if payload_type == "image":
-                # Detect MIME type from file magic bytes
                 mime = 'image/jpeg'
                 if actual_payload[:8] == b'\x89PNG\r\n\x1a\n':
                     mime = 'image/png'
@@ -154,21 +164,20 @@ async def decode(
                 )
 
             elif payload_type == "text":
-                import zlib
                 text = zlib.decompress(actual_payload).decode('utf-8', errors='ignore')
                 return {"payload_type": "text", "content": text}
 
             else:
                 raise HTTPException(status_code=400, detail=f"Unknown payload type: {payload_type}")
 
-        # ── Fallback: DWT-SVD extraction (text payloads) ──
-        # Read as float to match librosa.load() normalization used during encoding
+        # ── Fallback: DWT-SVD extraction ──
         audio_float, sr2 = sf.read(io.BytesIO(audio_bytes), dtype='float32')
         if audio_float.ndim > 1:
-            y = audio_float[:, 0]  # mono: take first channel
+            y = audio_float[:, 0]
         else:
             y = audio_float
-        extracted = extract_data(y, key=chaos_key)
+            
+        extracted = extract_data(y, key=chaos_key, salt=salt, nonce=nonce)
 
         if not extracted:
             raise HTTPException(status_code=400, detail="Extraction failed — wrong key or unsupported file.")

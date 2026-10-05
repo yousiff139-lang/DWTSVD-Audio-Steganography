@@ -8,7 +8,7 @@ import numpy as np
 # dummy payload: [type_len=4][text][payload=helloworld] (total 15 bytes)
 payload = bytes([4]) + b"text" + b"helloworld"
 
-cover = np.random.uniform(-1, 1, 44100).astype(np.float64)
+cover = np.random.uniform(-1, 1, 88200).astype(np.float64)
 
 stego, snr = embed_data(cover, payload, key="secret")
 

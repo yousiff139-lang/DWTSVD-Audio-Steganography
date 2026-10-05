@@ -5,8 +5,8 @@ import stego_core
 import soundfile as sf
 import io
 
-# Exact capacity 6255 means 100080 samples
-y = np.random.uniform(-0.8, 0.8, 100080).astype(np.float32)
+# Exact capacity 6255 means 210000 samples
+y = np.random.uniform(-0.8, 0.8, 210000).astype(np.float32)
 payload_bytes = b'test payload for 9314 error check' * 5 
 
 stego, snr = stego_core.embed_data(y, payload_bytes)

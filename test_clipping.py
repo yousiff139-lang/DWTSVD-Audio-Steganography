@@ -6,7 +6,7 @@ import soundfile as sf
 import io
 
 print('Test: Peak = 1.0 Audio without headroom')
-y = np.random.uniform(-1.0, 1.0, 44100*2).astype(np.float32) # full scale
+y = np.random.uniform(-1.0, 1.0, 44100*3).astype(np.float32) # full scale
 y = y / np.max(np.abs(y)) # ensure exactly 1.0 peak
 payload_bytes = b'x' * 100
 

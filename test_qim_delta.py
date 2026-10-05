@@ -18,9 +18,6 @@ payload_bytes = bytes(random.choices(range(256), k=400))
 key = "123"
 
 for test_delta in [0.05, 0.1, 0.15, 0.2, 0.3]:
-    stego_core.embed_data.__defaults__ = ("secret", 0.1, test_delta)
-    stego_core.extract_data.__defaults__ = ("secret", test_delta)
-    
     stego, snr = stego_core.embed_data(y.copy(), payload_bytes, key=key, QIM_DELTA=test_delta)
     
     out_buffer = io.BytesIO()
@@ -56,19 +53,18 @@ for test_delta in [0.05, 0.1, 0.15, 0.2, 0.3]:
             sz_bytes.append(byte_val)
         payload_length = struct.unpack('>I', bytes(sz_bytes))[0]
         
-        # Calculate original payload length
-        import reedsolo
-        rs = reedsolo.RSCodec(10)
-        # padding payload out just like embed_data
-        
-        expected_len = len(stego_core.bytes_to_bits(stego_core.add_error_correction(payload_bytes)))
+        expected_len = len(payload_bytes)
         if payload_length != expected_len:
             print(f"DELTA {test_delta}: FAILED HEADER. length {payload_length} vs expected {expected_len}")
         else:
             print(f"DELTA {test_delta}: HEADER PASSED! Testing PAYLOAD BER...")
             available_data_indices = list(range(32, num_blocks))
-            shuffle_key = stego_core.generate_chaotic_key(key, len(available_data_indices))
-            data_indices_shuffled = [available_data_indices[i] for i in shuffle_key][:payload_length]
+            import math
+            k_derived = stego_core.derive_key(key, b'\x00' * 16)
+            shuffle_key = stego_core.generate_chacha_permutation(k_derived, b'\x00' * 16, len(available_data_indices))
+            num_rs_blocks = math.ceil(payload_length / 50)
+            payload_length_bits = num_rs_blocks * 800
+            data_indices_shuffled = [available_data_indices[i] for i in shuffle_key][:payload_length_bits]
             
             payload_full_bits = []
             for idx in data_indices_shuffled:
@@ -82,8 +78,8 @@ for test_delta in [0.05, 0.1, 0.15, 0.2, 0.3]:
             original_bits = stego_core.bytes_to_bits(original_ecc)
             
             errors = sum([1 for x, y in zip(payload_full_bits, original_bits) if x != y])
-            ber = errors / payload_length
-            print(f"DELTA {test_delta}: Errors={errors}/{payload_length} (BER={ber:.4f})")
+            ber = errors / payload_length_bits
+            print(f"DELTA {test_delta}: Errors={errors}/{payload_length_bits} (BER={ber:.4f})")
             
     except Exception as e:
         print(f"DELTA {test_delta}: EXCEPTION {e}")
