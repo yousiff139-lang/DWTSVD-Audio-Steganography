@@ -1,9 +1,10 @@
+import os
 """
 Diagnostic test: identify the exact root causes of low SNR in the DWT-SVD embedding.
 Tests multiple variables systematically: QIM_DELTA, wavelet, headroom scaling, block size.
 """
 import sys
-sys.path.insert(0, 'c:/Users/global-pc/Downloads/DWTSVD.Proj/backend')
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
 
 import numpy as np
 import librosa

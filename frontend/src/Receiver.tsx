@@ -43,7 +43,8 @@ export default function Receiver() {
     formData.append('chaos_key', chaosKey)
     
     try {
-      const response = await fetch('http://localhost:8000/decode', {
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+      const response = await fetch(`${apiBase}/decode`, {
         method: 'POST',
         body: formData,
       })

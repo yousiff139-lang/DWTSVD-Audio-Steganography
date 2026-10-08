@@ -1,6 +1,6 @@
 import sys
 import gc
-sys.path.insert(0, 'c:/Users/global-pc/Downloads/DWTSVD.Proj/backend')
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
 import numpy as np
 import stego_core
 import io

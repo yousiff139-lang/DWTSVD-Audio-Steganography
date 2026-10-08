@@ -3,6 +3,8 @@ venv/
 __pycache__/
 *.pyc
 *.pyo
+.env
+.env.local
 
 # Node
 node_modules/
@@ -25,3 +27,13 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Temporary Office Lock Files
+~$*
+
+# Debug Profiles
+chrome_debug_profile/
+
+# Local hardlink at root (source is backend/stego_core.py)
+/stego_core.py
+

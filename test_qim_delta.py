@@ -1,5 +1,6 @@
+import os
 import sys
-sys.path.insert(0, 'c:/Users/global-pc/Downloads/DWTSVD.Proj/backend')
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
 import stego_core
 import librosa
 import numpy as np

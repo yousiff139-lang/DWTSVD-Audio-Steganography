@@ -1,0 +1,17 @@
+0: A DUAL-MODE AUDIO STEGANOGRAPHY FRAMEWORK COMBINING DWT-SVD AND ADAPTIVE STEREO LSB FOR SECURE HIGH-CAPACITY MULTIMEDIA TRANSMISSION
+1: Karrar H. Ismail ᵃ·*, Haider I. Shahadi ᵇ
+2: ᵃ Computer Engineering Department, College of Engineering, Mustansiriyah University, 10052, Baghdad, Iraq
+3: ᵇ Department of Electrical and Electronic Engineering, College of Engineering, University of Kerbala, 56001, Karbala, Iraq
+4: * Corresponding author.
+5: E-mail address: en5023307@uomustansiriyah.edu.iq (K.H. Ismail).
+6: A R T I C L E   I N F O
+7: Keywords:
+8: Audio steganography
+9: Quantization index modulation
+10: Adaptive LSB
+11: ChaCha20
+12: Reed-Solomon codes
+13: Steganalysis
+14: PEAQ
+15: A B S T R A C T
+16: Getting more data into audio without losing it during playback is still tough. Many current systems improve hiding space by weakening resistance to damage. Instead of boosting both, they pick just one. Methods changing raw samples fit much information yet fail when files shrink later. Techniques working in frequency zones handle noise well though move little at a time. Some mix wavelets and matrix math to survive rough conditions but carry tiny loads. Here, switching between two modes based on how much needs sending helps balance output size and survival rate. Inside the robust DWT-SVD framework, metadata slips into place via Quantization Index Modulation, shielded by a compact Reed-Solomon RS(100, 50) scheme. Because human hearing varies, a masking module - based on MPEG-1's bark scale - adjusts QIM step size block by block, tucking noise under perceptual limits. When data loads grow heavy, an energy-sensitive stereo LSB method takes over, guided by a three-level MSB-filtered plan that quiets distortion during quiet moments. To dodge detection patterns, embedding spots scatter using a full-file shuffle driven by a 256-bit ChaCha20 keystream. Tests across 70 tracks from the EBU SQAM collection (44.1 kHz, 16-bit PCM, two channels) reveal the DWT-SVD path fits 1.25 KiB with more than 65 dB of signal clarity; meanwhile, the LSB route pushes 162.3 kbps - totaling 594.3 KiB - at 94.9 dB SNR. Despite high clarity shown by advanced PEAQ metrics, subtle shifts appear across methods. A mean score of -0.05 emerges with DWT-SVD, whereas LSB yields -0.2 - both close to imperceptibility. Detection via Sample Pair Analysis, chi-square tests, or even CNN models struggles to separate embedded signals from original audio. When noise hits 15 dB AWGN, DWT-SVD still achieves flawless data retrieval. Compression trials involving MP3 and Opus reveal how tightly linked resilience is to perceptual invisibility in QIM techniques.

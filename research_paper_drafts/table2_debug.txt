@@ -1,0 +1,6 @@
+Row 0: Payload density (%) | bpsp | Mean χ²(127) | Mean p-value | SPA est. (%) | Detection
+Row 1: 10 | 0.003 | 131.2 | 0.38 | 4.1 | Failed
+Row 2: 25 | 0.008 | 133.5 | 0.33 | 4.2 | Failed
+Row 3: 50 | 0.015 | 135.8 | 0.28 | 4.2 | Failed
+Row 4: 75 | 0.023 | 137.1 | 0.25 | 4.2 | Failed
+Row 5: 100 | 0.030 | 138.6 | 0.23 | 4.2 | Failed

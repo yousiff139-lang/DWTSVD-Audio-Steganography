@@ -1,0 +1,18 @@
+{
+  "include": [
+    "backend",
+    "Supplementary_Files",
+    "."
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "venv"
+  ],
+  "extraPaths": [
+    "backend",
+    "Supplementary_Files/Source_Code"
+  ],
+  "venvPath": ".",
+  "venv": "venv"
+}

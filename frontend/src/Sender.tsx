@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { UploadCloud, Music, FileText, Image as ImageIcon, Key, Loader2, Download, Mic, Square, Disc } from 'lucide-react'
+import { UploadCloud, Music, Image as ImageIcon, Key, Loader2, Download, Mic, Square, Disc } from 'lucide-react'
 
 // Helper: Convert AudioBuffer to WAV Blob
 function audioBufferToWav(buffer: AudioBuffer): Blob {
@@ -171,7 +171,8 @@ export default function Sender() {
     }
     
     try {
-      const response = await fetch('http://localhost:8000/encode', {
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+      const response = await fetch(`${apiBase}/encode`, {
         method: 'POST',
         body: formData,
       })
@@ -199,10 +200,10 @@ export default function Sender() {
 
   // Helper to render record vs file UI block
   const renderAudioInputBlock = (
-    label: string, 
+    _label: string, 
     file: File | null, 
     setFile: (f: File | null) => void, 
-    inputRef: React.RefObject<HTMLInputElement>,
+    inputRef: React.RefObject<HTMLInputElement | null>,
     modeVar: 'cover' | 'payload'
   ) => {
      if (recordingMode === modeVar) {
@@ -346,7 +347,7 @@ export default function Sender() {
           if (payloadType === 'text' && payloadText.length > 0) {
             // DWT-SVD mode: compressed text, RS(50) overhead
             const estimatedBytes = Math.max(20, Math.ceil(payloadText.length * 0.7))
-            const rsExpanded = Math.ceil(estimatedBytes * (255 / 205))
+            const rsExpanded = Math.ceil(estimatedBytes * 2.0)
             const totalBits = (rsExpanded + 6) * 8 + 32
             const totalSamples = totalBits * 16 * 4
             requiredSeconds = Math.ceil(totalSamples / sampleRate)

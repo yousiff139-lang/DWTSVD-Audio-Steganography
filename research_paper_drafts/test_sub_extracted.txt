@@ -1,0 +1,983 @@
+--- PAGE 1 ---
+A novel  block-matching  technique  for video  compression  and 
+security  in the spatial-temporal  domain
+Haider  Ismael  Shahadi  a,* 
+, Baneen  Q. Abd Ali b , Wallaa  Yaseen  Younus  a
+,
+Zainab  Rashed  Khudhair  a
+, Manaf  Mohammed  Ali Alhaidery  c
+a Department  of Electrical  and Electronics  Engineering,  College  of Engineering,  University  of Kerbala,  56001,  Karbala,  Iraq 
+b Construction  and Projects  Department,  University  of Kerbala,  56001,  Karbala,  Iraq
+c College  of Education  for Human  Sciences,  University  of Kerbala,  56001,  Karbala,  Iraq
+A R T I C L E I N F O
+Keywords:
+Video  compression
+Video  encryption
+Block  matching  technique  
+Multimedia  security  
+Multimedia  codingA B S T R A C T
+This paper  presents  a video  compression  and security  method  based  on a novel  block-matching  
+strategy  operating  in spatial  and temporal  domains.  Video  frames  are represented  using  indices  
+that reference  pre-shared  blocks  from  external  datasets,  enabling  simultaneous  compression  and 
+content  protection  in a single  stage.  The reference  blocks  are organized  using  a variance-based  
+grouping  strategy  that reduces  search  complexity.  The proposed  approach  exploits  temporal  
+redundancy  when  consecutive  frames  are similar  and switches  to spatial  matching  otherwise,  
+ensuring  stable  reconstruction  under  varying  motion  conditions.  Experimental  results  on 
+benchmark  video  sequences  show  that,  using  a block  size of 100 pixels,  the proposed  approach  
+achieves  reconstructed  quality  above  31 dB PSNR  with  SSIM  exceeding  0.96,  while  reducing  
+transmitted  or stored  data  by about  99 %. Decoding  is lightweight,  requiring  only  a fraction  of a 
+millisecond  per frame,  enabling  real-time  performance  on limited  hardware.  Security  analysis  
+shows  that randomized  reference  indexing  provides  a large  key space  (≽ 2²⁷⁹), making  unau -
+thorized  reconstruction  computationally  infeasible.  Comparisons  with  conventional  codecs  
+(H.264/H.265)  and recent  compression –encryption  methods  demonstrate  higher  compression  
+efficiency  with  acceptable  visual  quality,  moderate  computational  cost,  and integrated  security  in 
+a single  process.  The proposed  framework  is suitable  for secure  multimedia  transmission  in 
+bandwidth-limited  environments  and real-time  applications  such  as surveillance,  unmanned  
+aerial  vehicles,  and embedded  imaging  systems.
+1. Introduction
+In recent  years,  secure  multimedia  transmission  combined  with  compression  mechanisms  such  as audio  and video  codecs  [1,2] has 
+attracted  considerable  research  attention  due to the growing  demand  for privacy,  security,  and efficient  data  handling.
+Traditional  compression  techniques  primarily  focus  on reducing  redundancy  without  explicitly  addressing  security,  leaving  
+transmitted  data  vulnerable  to interception  and unauthorized  access.  Modern  compression  algorithms  such  as H.264  and H.265  
+achieve  high  efficiency  by exploiting  spatial  and temporal  redundancies  [3]. However,  these  methods  typically  employ  complex  
+entropy  coding  and motion  compensation  techniques,  which  are computationally  demanding  and may  become  susceptible  to
+* Corresponding  author.
+E-mail  address:  haider_almayaly@uokerbala.edu.iq  (H.I.  Shahadi).
+Contents  lists available  at ScienceDirect
+Computers  and Electrical  Engineering
+u{�~zkw  s{yo| kro>  ÐÐÐ1 ow�o�to~1m{y2 w{mk�o2m{y| owomozr
+https://doi.org/10.1016/j.compeleceng.2026.111259
+Received  11 November  2025;  Received  in revised  form  15 May  2026;  Accepted  17 May  2026Computers  and Electrical  Engineering  137 (2026)  111259  
+Available  online  23 May 2026  
+0045-7906/©  2026  Elsevier  Ltd. All rights  are reserved,  including  those  for text and data mining,  AI training,  and similar  technologies.  
+--- PAGE 2 ---
+cryptanalysis  when  security  mechanisms  are applied  after  compression.  To address  the computational  complexity  inherent  in 
+high-efficiency  video  codecs  such  as HEVC,  researchers,  as in [4], have  proposed  hardware-based  implementations  to enable  real-time  
+processing  and reduce  latency.
+In the context  of multimedia  security,  cryptography  and steganography  are commonly  employed.  While  cryptography  transforms  
+multimedia  content  into unintelligible  formats,  it often  draws  attention  and becomes  a target  for cryptanalysis.  Steganography  ad-
+dresses  this limitation  by concealing  data  within  cover  files;  however,  it may  increase  bandwidth  and storage  requirements  while  
+introducing  additional  computational  complexity  that limits  real-time  performance.  To overcome  these  challenges,  some  researchers  
+have  adopted  wavelet-domain  covert  communication  schemes  implemented  on FPGA  platforms,  leveraging  parallel  processing  ca-
+pabilities  to enhance  both  security  and efficiency  [5,6].
+In many  practical  applications,  including  surveillance  systems,  unmanned  aerial  vehicles  (UAVs),  portable  imaging  devices,  and 
+bandwidth-constrained  communication  networks,  computational  resources,  memory  capacity,  and transmission  bandwidth  are often  
+limited.  In such  environments,  multi-stage  compression  and encryption  frameworks  may  introduce  additional  latency,  processing  
+overhead,  and energy  consumption,  making  lightweight  integrated  solutions  increasingly  desirable.  Given  these  limitations  of 
+traditional  approaches  and the growing  demand  for integrated  multimedia  solutions,  there  is increasing  interest  in frameworks  that 
+unify  video  compression  and security  within  a single  processing  structure  [7]. From  a communication  perspective,  reducing  the 
+amount  of transmitted  data  while  preserving  content  confidentiality  is essential  for efficient  bandwidth  and storage  utilization  in 
+real-time  multimedia  systems.  Such  integration  can provide  both  high  compression  efficiency  and structural  content  protection  
+without  the complexity  of separate  encryption  stages.  Motivated  by these  challenges,  this paper  proposes  an efficient  video  
+compression  and security  scheme  based  on pre-shared  reference  blocks  and a randomized  block-matching  process.  The proposed  
+design  enables  simultaneous  compression  and content  protection  in a single-stage  framework,  offering  a lightweight  alternative  to 
+conventional  multi-stage  compression  and encryption  methods.
+The main  contributions  of this work  can be summarized  as follows:
+≡ A dual-domain  (spatial –temporal)  block-matching  framework  that represents  video  frames  using  indices  of pre-shared  reference  
+blocks,  significantly  reducing  the amount  of transmitted  or stored  data  while  inherently  protecting  visual  content.
+≡ A variance-based  grouping  strategy  that reduces  the search  space  during  block  matching,  thereby  lowering  computational  
+complexity  and improving  processing  efficiency.
+≡ A correlation-matrix-based  representation  that enables  efficient  frame  reconstruction  with  minimal  decoding  overhead  and 
+reduced  memory  requirements.
+≡ An integrated  compression –security  architecture  that performs  compression  and content  protection  simultaneously  in a single  
+processing  stage,  avoiding  the overhead  of separate  encryption  layers  while  ensuring  a strong  key space  for security.
+≡ Comprehensive  experimental  evaluation  demonstrating  high  compression  efficiency,  acceptable  reconstruction  quality,  and fast 
+reconstruction  performance  across  multiple  benchmark  datasets.
+The remainder  of this paper  is organized  as follows.  Section  2 reviews  related  work  in video  compression  and multimedia  security.  
+Section  3 presents  the proposed  compression-security  framework  and describes  the reference  block  generation  and block-matching  
+strategy.  Section  4 discusses  the experimental  setup  and performance  evaluation,  including  quality  assessment,  compression  ratio,  
+computational  analysis,  security  analysis,  and comparison  with  existing  methods.  Finally,  Section  5 concludes  the paper  and outlines  
+potential  directions  for future  work.
+2. Related  work
+Multimedia  processing,  particularly  video  compression  and encryption,  has attracted  significant  research  attention.  Prior  works  
+can be broadly  categorized  into three  main  areas:  standalone  video  compression,  video  encryption  and security,  and integrated  
+compression –encryption  systems.  This section  discusses  notable  contributions,  their  performance  characteristics,  and limitations.
+2.1. Video  compression  techniques
+Conventional  video  compression  techniques  primarily  aim to reduce  spatial  and temporal  redundancy,  while  maintaining  
+acceptable  reconstruction  quality  and computational  efficiency.  Therefore,  several  researchers  have  proposed  different  strategies  to 
+improve  compression  performance  while  balancing  reconstruction  quality  and computational  complexity.
+Al-Ani  and Hammouri  [8] propose  a frame-differencing-based  video  compression  method  combined  with  the Discrete  Wavelet  
+Transform  (DWT).  The approach  evaluates  block  similarity  using  zero,  mean,  and percentage-based  criteria  and achieves  substantial  
+compression  with  minimal  quality  degradation.  Numerical  results  indicate  up to 90 % reduction  in data  size for standard  video  se-
+quences.  A limitation  of the method  is its reliance  on histogram-based  metrics,  which  may  reduce  accuracy  in high-motion  scenes.  
+El-Shafai  et al. [1] develop  a Latin  square –based  compression  scheme  for multimedia  data  in IoT networks.  The technique  preserves  
+visual  quality  (average  PSNR  up to 38.2  dB for tested  videos)  while  maintaining  robust  compression.  The block-based  strategy  ensures  
+predictable  encoding;  however,  reliance  on fixed  block  sizes  may  restrict  adaptability  in dynamic  motion  scenarios.
+Saini  et al. [9] introduce  a fractal-based  compression  method  integrating  a modified  diamond  search  algorithm  with  hash-enabled  
+block  compression  for IoT applications.  The method  achieves  PSNR  values  up to 36.5  dB and reduces  complexity  compared  with  
+traditional  motion  estimation.  Still,  the method  depends  on fixed  block  sizes,  and preprocessing  routines  constrain  flexibility  whenH.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+2 
+--- PAGE 3 ---
+handling  dynamic  video  content.
+While  the aforementioned  methods  demonstrate  notable  advances  in compression  efficiency  and reconstruction  fidelity,  they  
+predominantly  emphasize  performance  optimization  without  incorporating  integrated  security  mechanisms.  Moreover,  many  existing  
+approaches  depend  on rigid  block  structures,  sophisticated  transforms,  or computationally  intensive  operations,  which  constrain  their  
+scalability  and hinder  deployment  in real-time  or resource-limited  environments.
+2.2. Video  encryption  and security  techniques
+In parallel  with  compression  research,  considerable  attention  has been  directed  toward  securing  multimedia  content  during  
+transmission  and storage.  Accordingly,  several  studies  have  focused  on enhancing  multimedia  security  through  different  encryption  
+and protection  strategies.
+Nandhini  and Radha  [10] propose  a selective  block  security  mechanism  for wireless  sensor  networks  using  compressed  sensing  and 
+Toeplitz  matrices.  The method  achieves  substantial  memory  and energy  savings;  however,  by encrypting  only  portions  of video  frames,  
+it leaves  certain  regions  susceptible  to sophisticated  attacks.
+Jiao et al. [11] explore  coverless  video  steganography  by synthesizing  videos  from  large  image  datasets  via an asymmetric  design.  
+Their  method  maintains  high  data-hiding  capacity  and tamper  robustness  but requires  extensive  pre-constructed  datasets  and incurs  
+high  computational  cost,  limiting  real-time  applicability.
+Li et al. [12] implement  video  steganography  based  on pose  estimation  (YOLO-Pose)  and object  tracking  (Deep  SORT).  The system  
+demonstrates  strong  attack  resistance  and preserves  visual  integrity,  yet its applicability  is restricted  to human-centric  content,  and it 
+requires  considerable  processing  power.
+Aribilola  et al. [13] introduce  TampDetect  for detecting  pixel-level  tampering  in encrypted  surveillance  footage.  The approach  uses 
+HSV  segmentation  and intensity  comparison.  The method  achieves  high  accuracy  and fast processing  for lossless  videos.  However,  its 
+performance  degrades  under  lossy  compression,  and the method  lacks  content  recovery  capabilities.
+Hosny  et al. [14] present  a block-scrambling,  multi-key  video  encryption  method.  Although  the key space  is extremely  large,  the 
+algorithm  involves  multiple  stages,  increasing  memory  and computational  demands.
+Shi et al. [15] propose  a chaotic  video  encryption  scheme  that leverages  heterogeneous  parallel  computing.  Their  framework  
+secures  video  streams  using  a high-key  space  but requires  significant  computational  resources,  including  GPU  acceleration  and high  
+memory  bandwidth,  which  limits  its use in low-resource  applications.
+The above  approaches  introduce  considerable  computational  and memory  overhead  due to multi-stage  encryption  or large-scale  
+dataset  dependency.  Furthermore,  most  methods  focus  solely  on security  enhancement  without  addressing  transmission  efficiency  
+or compression  performance.
+2.3. Integrated  compression –encryption  solutions
+Recent  studies  have  attempted  to integrate  compression  and security  to reduce  transmission  cost and processing  overhead.  
+Accordingly,  various  integrated  frameworks  have  been  proposed  for this purpose.
+Nandhini  and Radha  [10] also propose  a multi-resolution,  compressed  sensing –based  security  architecture  for wireless  multimedia  
+networks,  employing  random  permutation  to protect  video  streams.  While  the method  reduces  transmission  cost,  the dependence  on 
+static  sparsity  bases  limits  performance  under  dynamic  scenes.
+Sethi  et al. [16] develop  a joint  compression –encryption  framework  using  parallel  compressed  sensing  and improved  chaotic  maps.  
+The system  achieves  GOP-based  compression  and strong  encryption  via coefficient  shuffling  and substitution,  but real-time  perfor -
+mance  is not thoroughly  addressed.
+Cidjeu  et al. [17] introduce  a crypto-compression  scheme  for medical  videos  that uses block-based  compression  and elliptic-curve  
+encryption.  Their  solution  delivers  high  compression  ratios  (up to 87.5  % data  reduction)  and robust  security,  but cryptographic  
+operations  increase  computation  time,  affecting  real-time  suitability.
+Elhachi  and Labiod  [18] improve  real-time  medical  video  streaming  by combining  ROI-based  HEVC  compression  with  MPQUIC  
+transport.  The solution  enhances  video  quality  and reduces  latency,  though  reliance  on Gaussian  Mixture  Models  may  restrict  
+adaptability  in complex  clinical  scenarios.
+Yadav  et al. [19] integrate  compression,  pose  analysis,  and deep  learning  for patient  activity  monitoring.  Although  the method  
+achieves  high  accuracy  and low latency,  its performance  outside  controlled  datasets  has not yet been  fully  validated.
+Karmakar  et al. [20] present  a sparse  representation –based  compressive  video  encryption  scheme  employing  hyper-chaos  and DNA  
+coding.  The approach  achieves  compression  ratios  up to 97 % while  simultaneously  encrypting  the video,  demonstrating  high  security.  
+Nevertheless,  the multi-stage  processing  elevates  computational  complexity  and resource  demands,  particularly  memory  and power  
+consumption  during  intermediate  operations.
+E. Sujatha  et al. [21] introduce  a video  compression  and encryption  technique  combining  an autoencoder  and time-delayed  chaotic  
+neural  network  (TD-CNN).  The method  compresses  256 × 256 RGB  frames  into 10 × 10 representations  and encrypts  each  compressed  
+pixel  using  a 32-bit  random  binary  sequence  augmented  with  10 additional  bits for rotation  and trajectory  selection.  The approach  
+significantly  enhances  security  and reduces  data  size,  but multi-stage  processing  increases  computation  and memory  requirements,  
+making  it challenging  for low-resource  real-time  applications.
+Finally,  Sujatha  et al. [22] propose  a DCT-based  integrated  compression –encryption  algorithm.  Videos  are transformed  with  the 
+Discrete  Cosine  Transform,  compressed,  and selectively  encrypted.  Experimental  results  indicate  PSNR  values  ranging  from  31 to 37H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+3 
+--- PAGE 4 ---
+dB for standard  test sequences  while  ensuring  secure  transmission.  Nevertheless,  the multi-step  processing  elevates  encoding  
+complexity,  thereby  constraining  applicability  in resource-limited  systems.
+Despite  the considerable  progress  achieved  in video  compression  and multimedia  security,  many  existing  methods  either  treat  
+compression  and protection  as separate  processes  or rely on computationally  intensive  frameworks  such  as chaotic  encryption,  
+compressed  sensing,  and deep  learning  architectures.  Although  these  approaches  often  provide  strong  compression  or security  per-
+formance,  their  complexity,  multi-stage  processing,  and resource  demands  may  limit  real-time  applicability  in bandwidth -and power -
+constrained  environments.  These  limitations  highlight  the need  for lightweight  frameworks  that simultaneously  provide  compression  
+efficiency,  reconstruction  quality,  and structural  security  within  a unified  processing  pipeline.  In response  to these  challenges,  the 
+proposed  work  introduces  a spatial –temporal  block  representation  framework  for efficient  and secure  multimedia  transmission.
+3. The proposed  method
+This section  presents  the proposed  framework  for joint  video  compression  and structural  security.  The method  represents  video  
+frames  using  compact  references  to blocks  extracted  from  a shared  reference  dataset.  The following  hypothesis  forms  the basis  of the 
+framework.
+3.1. Hypothesis
+The central  hypothesis  of this work  is that small  blocks  extracted  from  natural  images  and video  frames  exhibit  high  statistical  
+similarity  to blocks  of equal  size drawn  from  a sufficiently  large  and diverse  reference  image  dataset.  If such  similarity  exists  with  high  
+probability,  video  compression  can be achieved  by transmitting  compact  references  instead  of original  pixel  values.
+More  formally,  for a block  of size l × w, it is assumed  that at least  one statistically  similar  reference  block  exists  within  a pre-
+compiled  dataset,  allowing  acceptable  reconstruction  through  substitution.  The probability  of successful  matching  increases  with  
+dataset  diversity  and size.
+Based  on this principle,  compression  is achieved  by transmitting  only  the index  of the most  correlated  reference  block.  Since  the 
+reference  dataset  and deterministic  generation  parameters  are shared  between  transmitter  and receiver,  the transmitted  indices  do not 
+reveal  meaningful  visual  content,  ensuring  simultaneous  compression  and structural  security.
+Fig. 1. Overall  framework  of the proposed  compression  and security  scheme.H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+4 
+--- PAGE 5 ---
+To improve  robustness  without  affecting  matching  reliability,  reference  blocks  are deterministically  transformed  and grouped  by 
+variance.  This enhances  statistical  diversity  while  maintaining  computational  efficiency  and matching  consistency.
+3.2. The proposed  compression  and security  method
+The proposed  framework  exploits  statistical  correlation  between  small  video  blocks  and a pre-generated  set of fused  reference  
+blocks  derived  from  shared  image  datasets.  Instead  of transmitting  pixel  values,  the encoder  sends  compact  indices  corresponding  to 
+the best-matching  reference  blocks.
+Reference  blocks  are generated  offline  through  segmentation,  redundancy  removal,  deterministic  fusion  using  shared  seeds,  and 
+variance-based  grouping.  This creates  a structured  reference  library  available  identically  at both  transmitter  and receiver.  Since  the 
+process  is deterministic,  reference  blocks  do not need  to be transmitted.
+During  online  operation,  compression  follows  a two-stage  matching  strategy.  First,  temporal  redundancy  is exploited  by comparing  
+corresponding  blocks  in consecutive  frames.  Blocks  satisfying  the similarity  criterion  are reconstructed  through  temporal  reuse.  
+Remaining  blocks  are then  processed  using  spatial-domain  matching  over  a reduced  candidate  set defined  by variance  grouping.  This 
+hierarchical  strategy  reduces  computational  complexity  while  preserving  matching  accuracy.
+To enhance  robustness  under  complex  motion  or dataset  mismatch,  an optional  mean-difference  compensation  mechanism  can be 
+applied  to poorly  matched  blocks.  This introduces  a compact  scalar  correction  term  that improves  visual  quality  with  minimal  impact
+Fig. 2. Flowchart  of reference  block  redundancy  filtering  before  fusion.H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+5 
+--- PAGE 6 ---
+on compression  efficiency.
+The effectiveness  of the framework  depends  on dataset  diversity  and representativeness.  Larger  and more  diverse  datasets  improve  
+matching  probability,  while  domain-specific  datasets  may  enhance  performance  for specialized  applications.  Since  dataset  parameters  
+are securely  shared,  the framework  remains  resistant  to unauthorized  reconstruction.  The overall  structure  is illustrated  in Fig. 1.
+3.2.1.  Preparing  reference  blocks
+This phase  is executed  offline  whenever  the image  sets used  for reference  block  (RB)  generation  are updated.  In the proposed  
+framework,  reference  blocks  serve  not only  as the basis  for compression  but also as an essential  component  of the security  mechanism.  
+To improve  robustness  and adaptability  across  different  video  content,  multiple  image  datasets  D 1 C D 2 C …C D M may  be used.  A single  
+dataset  is selected  for each  session  or authorized  user according  to a shared  secret  key, improving  both  compression  performance  and 
+security.
+Reference  block  preparation  begins  by segmenting  each  image  I i ∃ D m into smaller  blocks  of size l × w pixels,  selected  such  that the 
+input  video  frame  is divisible  by these  dimensions.  Remaining  pixels  that do not fit the selected  block  size are discarded.  Let nr i Cnc i   
+SizeI i denote  the number  of image  rows  and columns.  The number  of block  rows  n i and columns  m i are computed  as:
+n i  ↓nr i
+l⏞ 
+C m i  ↓nc i
+w⏞ 
+(1)
+Accordingly,  each  image  produces  n i × m i blocks,  which  are sequentially  collected  into a block  sequence  denoted  by SB. Since  large  
+image  collections  often  contain  redundant  or highly  similar  local  structures,  retaining  all blocks  unnecessarily  increases  storage  and 
+matching  complexity.  To reduce  redundancy,  each  block  SB j is compared  with  subsequent  blocks  SB jcount  using  the absolute  difference  
+criterion  defined  in Eq. (2):
+diff jCjcount   ̂ l 
+x1̂w
+y1⃦⃦ ⃦⃦⃦SB j xC y   SB jcount  xC y ⃦⃦⃦⃦⃦(2)
+If diff jCjcount D Threshold , the current  block  j is discarded.  The threshold  is defined  as:
+Threshold  D δC δ  l × w × v (3)
+where  v represents  the imperceptible  pixel  variation  tolerated  by the human  visual  system  (HVS).  For grayscale  images,  v  1. When  
+reference  images  are represented  in the YUV  color  space,  v  1 is used  for the luminance  component,  while  v  5 is used  for chro-
+minance  components  [23]. The resulting  set of unique  blocks  forms  the preliminary  reference  block  pool  as shown  in Fig. 2.
+3.2.1.1.  Increasing  security  level.  To improve  security  without  affecting  block-matching  accuracy,  the distinct  preliminary  blocks  
+obtained  after  redundancy  elimination  are transformed  through  a deterministic  fusion  process  before  variance  computation  and 
+grouping.  Performing  this transformation  at this stage  ensures  that the statistical  characteristics  of the final  reference  blocks  are re-
+flected  in the subsequent  variance-grouping  procedure.
+Let SB a , where  a  1C 2C …C N 0 , denote  the set of distinct  blocks  obtained  after  redundancy  removal.  For each  block  index  a, a 
+secondary  block  index  b is selected  pseudo-randomly  using  a deterministic  pseudo-random  number  generator  (PRNG)  initialized  with  a 
+shared  secret  seed  S b . The index  b is generated  as:
+b  PRNGS b C amodN  0   1 (4)
+If b  a, the PRNG  is iterated  once  more  to ensure  that the paired  blocks  differ.  Since  the same  seed  S b and generation  rules  are used  
+at both  transmitter  and receiver,  identical  index  pairs  are reconstructed  without  explicitly  transmitting  b. This increases  the effective  
+key space  without  introducing  additional  key-exchange  overhead.
+In addition  to selecting  the paired  block,  a fusion  coefficient  α a ∃ 0C 1 is deterministically  generated  using  a second  shared  seed  S α . 
+First,  a normalized  pseudo-random  value  u a ∃ 0C 1is computed  as:
+u a PRNGS α C a
+2 L(5)
+where  L denotes  the bit length  of the PRNG  output.  To preserve  matching  quality,  the fusion  coefficient  is constrained  to a narrow  
+symmetric  interval  around  0.5. Let α min  0B45 and α max  0B55, then:
+α a  α min  α max   α min  ⋅ u a (6)
+This constraint  keeps  the fused  block  statistically  close  to both  source  blocks,  preserving  high  correlation  with  candidate  video  
+blocks  during  matching.  The final  fused  reference  block  is generated  as:
+RB a  α a ⋅ SB a  1   α a  ⋅ SB b (7) 
+After  generating  the fused  reference  block  set ⊔RB a ⊓, variance  computation  and grouping  are performed.
+3.2.1.2.  Grouping  of the fused  reference  blocks.  The purpose  of this stage  is to reduce  the number  of reference  blocks  involved  in onlineH.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+6 
+--- PAGE 7 ---
+matching,  thereby  lowering  computational  complexity  and processing  time.  This optimization  is performed  offline  after  deterministic  
+fusion  so that the grouping  structure  reflects  the statistical  properties  of the final  fused  reference  blocks.
+Let ⊔RB i ⊓N
+i1denote  the fused  reference  block  set. For each  block  RB i , the variance  is computed  as: 
+σ 2 RB i  1
+l × w ̂ l
+x1̂ w
+y1RB i xC y   μRB i  2 (8)
+where  the mean  intensity  of the block  is defined  as:
+μRB i  1
+l × w ̂ l
+y1̂ w
+x1RB i xC y (9)
+The resulting  variance  values  define  a global  variance  range  for the fused  reference  set. This range  is divided  into Q groups,  each  
+containing  NEQ blocks.  Although  the variance  intervals  are determined  using  sorted  variance  values,  the original  reference  block  
+indices  are preserved  without  reordering.  This maintains  the structural  randomness  introduced  during  fusion  while  enabling  efficient  
+variance-based  filtering.
+To accelerate  online  selection,  two array  structures  are generated:
+(a) Maximum  Variance  Group  (MVG)  Array :
+This array  stores  the maximum  variance  value  of each  group.  If the groups  are denoted  as G 1 CG 2 C…CG Q , then  the MVG  array  contains
+MVGs  max } σ 2 RB i ⃦⃦ RB i ∃ G s 〈 
+(10)  
+The MVG  array  defines  the upper  variance  boundary  of each  group  and is used  during  online  encoding  to determine  the most  
+appropriate  candidate  group  for a given  input  block.
+(a) Group  Index  Arrays  (G1–GQ):
+Each  group  stores  the original  indices  of the fused  reference  blocks  whose  variance  values  fall within  the corresponding  interval.  
+Only  group  membership  depends  on variance  ranking,  while  the internal  ordering  of indices  remains  unchanged.
+This grouping  mechanism  significantly  reduces  online  encoding  complexity.  Instead  of comparing  an input  block  against  all N 
+reference  blocks,  matching  is restricted  to a single  variance  group  containing  only  NEQ candidates.  Consequently,  the number  of 
+similarity  computations  per block  is reduced  approximately  by a factor  of Q.
+Despite  the reduced  search  space,  matching  accuracy  is largely  preserved  because  variance  serves  as an effective  descriptor  of block  
+energy  distribution.  During  encoding,  the variance  of the input  block  is compared  against  the MVG  array  to determine  the closest  
+variance  group.  As a result,  only  statistically  compatible  reference  blocks  are considered  for fine matching.  This two-stage  filtering  
+process,  consisting  of variance  selection  followed  by MSE  matching,  preserves  matching  reliability  while  avoiding  unnecessary  
+comparisons.
+From  a security  perspective,  the grouping  stage  does  not weaken  the randomness  introduced  by deterministic  fusion.  Since  fusion  is 
+applied  before  variance  computation,  the statistical  distribution  of the reference  blocks  is already  diversified.  In addition,  preserving  
+arbitrary  index  ordering  inside  each  group  prevents  reconstruction  of block  relationships  based  solely  on variance  ranking.  Therefore,  
+grouping  improves  efficiency  without  reducing  structural  unpredictability.  Since  all grouping  information  is deterministically  derived  
+from  the fused  reference  set, no additional  key exchange  is required.
+In summary,  the grouping  stage  provides  a balance  between  computational  efficiency,  matching  reliability,  and structural  
+randomness  by reducing  the candidate  search  space  while  preserving  statistical  compatibility  and security  properties.
+3.2.2.  Block-Matching  technique  (Online  processing)
+The proposed  block-matching  technique  performs  compression  and structural  security  simultaneously  by exploiting  similarities  in 
+both  temporal  and spatial  domains.  All reference  blocks  used  during  this stage  are the fused  and variance-grouped  blocks  generated  
+offline  in Section  3.2.1 . Since  reference  preparation  is completed  before  transmission,  online  processing  involves  only  variance  
+evaluation,  similarity  computation,  and index  assignment,  supporting  real-time  implementation.
+Each  input  video  v is decomposed  into a sequence  of frames  v i , where  i  1C2C…CK. Every  frame  is partitioned  into non-overlapping  
+blocks  of size l × w, producing  a matrix  of n v × m v blocks  per frame,  consistent  with  the reference  block  structure.
+3.2.2.1.  Temporal-domain  matching.  To exploit  temporal  redundancy,  each  block  v iCjCk for i ℑ 1 is compared  with  the corresponding  
+block  at the same  spatial  location  in the previous  frame  v i  1CjCk . Similarity  is evaluated  using  the mean  square  error  (MSE):
+MSE  iCjCk 1
+l × w ̂ l
+x1̂ w
+y1  
+v iCjCk xC y   v i  1CjCk xC y ) 2 (11)
+If MSE  iCjCk D δEl × w, the block  is considered  temporally  similar,  and the corresponding  entry  in the Matching  Decision  MatrixH.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+7 
+--- PAGE 8 ---
+(MD) is set to zero,  MD iCjCk  0, Otherwise,  MD iCjCk  1, which  indicates  that the spatial-domain  matching  is required.  For the first 
+frame  (i  1), all entries  of MDare set to one since  no temporal  reference  exists.
+This temporal  filtering  stage  removes  a large  portion  of redundant  blocks  before  spatial  matching,  significantly  reducing  
+computational  complexity  in low-and moderate-motion  video  sequences.
+3.2.2.2.  Spatial-domain  matching.  For blocks  where  MD iCjCk  1, spatial-domain  matching  is performed  using  the fused  reference  blocks
+⊔RB i ⊓ generated  offline.  First,  the variance  of the input  block  v iCjCk is computed  using  the same  formulation  as in Section  3.2.1 :
+σ 2   
+v iCjCk ) 
+1
+l × w ̂ l
+x1̂ w
+y1  
+v iCjCk xC y   μ   
+v iCjCk )) 2 (12)
+The computed  variance  is compared  against  the Maximum  Variance  Group  (MVG)  array  to determine  the appropriate  reference  
+group  G s . For example,  if the variance  value  (σ 2   
+v iCjCk ) 
+) falls between  MVG  90 and MVG  91 , the matching  process  is restricted  to group  G 91 . 
+This reduces  the search  space  from  the entire  reference  set of size Nto only  NEQ candidate  blocks.
+The block  v iCjCk is then  compared  with  all reference  blocks  whose  indices  belong  to G s using  the MSE  defined  in Eq. (11). The 
+reference  block  producing  the minimum  MSE  is selected  as the best match.  Let r denote  its global  index,  the Correlation  Matrix  is then  
+updated  as:
+CM iCjCk  r (13)
+For blocks  where  MD iCjCk  0, the corresponding  entry  in CM is set to zero,  indicating  temporal  reuse.
+By reducing  the number  of candidate  blocks  from  N to NEQ. The computational  cost of spatial  matching  significantly  decreases.  
+Since  spatial  matching  is the most  computationally  intensive  component  of the proposed  encoder,  this variance-based  preselection  
+enables  practical  real-time  implementation  without  significantly  affecting  matching  accuracy.  Because  variance  clusters  block  with  
+similar  energy  distribution,  the probability  of finding  a high-correlation  match  within  the selected  group  remains  high.
+3.2.2.3.  Quality  compensation.  Under  complex  motion,  illumination  changes,  or insufficient  dataset  representation,  the selected  
+reference  block  may  still introduce  noticeable  reconstruction  distortion.  To improve  robustness  in such  cases,  an optional  refinement  
+mechanism  is introduced.
+After  selecting  the best-matched  reference  block  RB r , the reconstruction  quality  is evaluated.  If the resulting  quality  falls below  a 
+predefined  threshold  (e.g.,  PSNR  D 28dB),  a signed  mean  difference  is computed  as:
+Δ iCjCk 1
+l × w ̂ l
+x1̂ w
+y1  
+v iCjCk xC y   RB r xC y ) 
+(14)
+This scalar  represents  the average  intensity  mismatch  between  the input  block  and the selected  reference  block.  
+To avoid  additional  positional  signaling,  the Correlation  Matrix  is extended  semantically  as follows:
+≡ CM iCjCk ≽ 0: standard  reference  block  reconstruction.
+≡ CM iCjCk D 0: reference  block  reconstruction  with  mean  difference  compensation.  
+≡ ⃦⃦ CM iCjCk⃦⃦ : index  of the selected  reference  block.
+The mean  difference  values  Δ iCjCk are transmitted  in a compact  auxiliary  stream,  ordered  according  to the natural  scan  order  of 
+blocks  for which  CM iCjCk D 0. Since  the decoder  processes  blocks  sequentially,  it automatically  associates  each  transmitted  Δ value  with  
+the corresponding  negative  CM entry,  eliminating  the need  for explicit  position  flags.
+Because  only  a small  subset  of blocks  typically  requires  compensation,  the additional  bitrate  remains  limited,  while  reconstruction  
+quality  in high-motion  regions  improves  significantly.
+Overall,  the proposed  block-matching  framework  integrates  temporal  redundancy  removal,  variance-guided  spatial  matching,  and 
+optional  residual  compensation  within  a unified  processing  structure.  The fused  and grouped  reference  blocks  provide  both  statistical  
+diversity  and structural  security,  while  variance-based  filtering  reduces  computational  complexity  without  significantly  affecting  
+matching  reliability.  The optional  mean-difference  compensation  introduces  a controlled  balance  between  compression  efficiency  and 
+visual  quality,  activated  only  when  necessary.
+As a result,  the proposed  approach  achieves  efficient  compression,  low-complexity  processing,  and resistance  to unauthorized  
+reconstruction  while  maintaining  robustness  across  diverse  video  content.
+3.2.2.4.  Bitstream  structure.  During  online  encoding,  the compressed  data  are serialized  sequentially  following  the raster  scan  order  of 
+blocks.  For each  block  iCjCk, a one-bit  temporal  indicator  F iCjCk is first transmitted.  This flag specifies  whether  the block  is reconstructed  
+from  the previous  frame  or from  the reference  library:
+F iCjCk  〉0CCM iCjCk 0
+1CCM iCjCkℑ 0(15)
+When  F iCjCk  0, no additional  information  is required  since  the block  is reconstructed  from  the previous  frame.  When  F iCjCk  1, theH.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+8 
+--- PAGE 9 ---
+absolute  reference  index  ⃦⃦ CM iCjCk⃦⃦ is transmitted  using  ⌈log 2 N∫ bits,  where  N denotes  the total  number  of fused  reference  blocks.  An
+additional  one-bit  compensation  indicator  is then  included  to specify  whether  mean-difference  refinement  is applied.  If compensation  
+is enabled,  the quantized  value  of Δ iCjCk is appended  using  a predefined  precision  of b Δ bits.
+Accordingly,  a temporally  reused  block  requires  only  one transmitted  bit, while  a spatially  matched  block  requires  2 ∇log 2 N∫ 
+bits excluding  optional  compensation  data.  Since  all signaling  fields  have  fixed  lengths  and blocks  are processed  in a deterministic  
+order,  explicit  delimiters  are unnecessary.  The decoder  parses  the bitstream  sequentially  based  on the predefined  structure.  The 
+proposed  framework  assumes  reliable  transmission  or standard  lower-layer  error  control  mechanisms  to prevent  bit-level  desynch -
+ronization.
+3.3. Video  decompression  and recovery
+The proposed  framework  enables  efficient  and low-complexity  video  decompression  while  preserving  both  compression  perfor -
+mance  and structural  security.  The decoding  procedure  mirrors  the encoder  architecture  and is divided  into two stages:  offline  
+reference  preparation  and online  video  reconstruction.  This separation  ensures  that all security-sensitive  operations  are completed  
+before  transmission,  leaving  only  lightweight  operations  for real-time  decoding.
+3.3.1.  Offline  reference  preparation  at the receiver
+Reference  block  generation  is performed  offline  using  the same  deterministic  procedure  described  in Section  3.2.1 . Using  the 
+securely  shared  parameters,  including  the selected  reference  dataset,  block  dimensions  l × w, variance-group  configuration,  seed  S b for 
+block  pairing,  and seed  S α for fusion-coefficient  generation,  the receiver  independently  reconstructs  the identical  fused  reference  block  
+set. The process  includes:
+(a) Image  segmentation  into blocks,
+(b) Redundancy  elimination,
+(c) Deterministic  block  fusion,
+(d) Variance  computation  of fused  blocks,
+(e) Variance-based  grouping  and MVG  construction.
+Since  all operations  are deterministic  and governed  by shared  parameters  and seeds,  no reference  blocks,  fusion  coefficients,  or 
+pairing  indices  need  to be transmitted.  Consequently,  the receiver  reconstructs  a synchronized  reference  library  identical  to that of the 
+transmitter.  Because  this stage  is performed  only  when  the reference  dataset  or session  parameters  change,  it introduces  no additional  
+delay  during  video  playback.
+3.3.2.  Online  video  reconstruction
+During  online  operation,  the receiver  obtains:
+(a) The Correlation  Matrix  CMof size K × n v × m v ,
+(b) The Matching  Decision  Matrix  is implicitly  embedded  through  zero  entries  in CM,
+(c) An optional  auxiliary  stream  containing  signed  mean  difference  values  Δ for selected  blocks.
+An empty  reconstructed  video  sequence  v r iC xC yis initialized,  where  i denotes  the frame  index  and xC y represent  spatial  co-
+ordinates.  Reconstruction  proceeds  sequentially,  frame  by frame  and block  by block.  For each  block  position  iC jC k, one of the 
+following  reconstruction  modes  is applied:
+Case  1: Temporal  reconstruction  (F iCjCk  0)
+If the corresponding  entry  in the Correlation  Matrix  equals  zero,  the block  is reconstructed  by copying  the corresponding  block  from  
+the previous  reconstructed  frame:
+v r iC j B j  l   1C k B k  w   1  v r i   1C j B j  l   1C k B k  w   1 (16)
+This operation  reflects  temporal  reuse  identified  during  encoding  and requires  no additional  computation  beyond  memory  copying.  
+Case  2: Standard  reference  reconstruction    
+F iCjCk  1C CM iCjCk F 0 ) 
+If the temporal  indicator  equals  one and the Correlation  Matrix  entry  is positive,  the value  of CM iCjCk directly  specifies  the index  of 
+the selected  fused  reference  block.  Reconstruction  is then  performed  as:
+v r iC j B j  l   1C k B k  w   1  RB CM iCjCk (17)
+This mode  requires  only  a simple  reference-block  lookup  operation.
+Case  3: Reference  reconstruction  with  compensation    
+F iCjCk  1C CM iCjCk D 0 )
+If the temporal  indicator  equals  one and the Correlation  Matrix  entry  is negative,  the absolute  value  ⃦⃦ CM iCjCk⃦⃦ specifies  the reference
+block  index,  while  the negative  sign indicates  that quality  compensation  is required.  In this case,  the signed  mean-difference  value
+Δ iCjCk is read  sequentially  from  the auxiliary  stream  and added  uniformly  to the reconstructed  block:H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+9 
+--- PAGE 10 ---
+v r iC j B j  l   1C k B k  w   1  RB † CM iCjCk †  Δ iCjCk (18)
+The auxiliary  Δ values  are processed  in the same  raster  scan  order  used  during  encoding  for blocks  where  CM D 0. Since  the sign of 
+the CM entry  already  specifies  whether  compensation  is required;  no additional  positional  flags  are needed.  This implicit  signaling  
+minimizes  overhead  while  preserving  deterministic  synchronization  between  encoder  and decoder.  For the first frame  (i  1), all 
+entries  of F are equal  to one because  no temporal  reference  exists.  Therefore,  reconstruction  is performed  entirely  using  reference  
+blocks.
+The decoding  procedure  remains  computationally  efficient.  Temporal  reconstruction  requires  only  memory  copying,  while  
+reference-based  reconstruction  involves  simple  table  lookup  operations.  When  compensation  is applied,  reconstruction  requires  only  a 
+scalar  addition  per pixel.  Since  all matching  decisions  are determined  during  encoding,  the decoder  performs  no search  or optimization  
+procedures.  In addition,  the transmitted  indices  and auxiliary  compensation  values  alone  do not reveal  meaningful  visual  information  
+without  access  to the fused  reference  blocks  and shared  generation  parameters.  Consequently,  the structural  security  established  
+during  offline  reference  preparation  is preserved  throughout  the reconstruction  process.
+4. Results  and discussion
+This section  presents  a comprehensive  evaluation  of the proposed  framework  in terms  of compression  efficiency,  reconstructed  
+visual  quality,  computational  cost (encoding  and decoding),  and security  robustness.  Experiments  were  conducted  using  benchmark  
+video  sequences  and standard  evaluation  metrics  to ensure  objective  and reproducible  assessment.
+Depending  on the session  configuration,  the reference  images  were  selected  from  multiple  candidate  datasets.  In this study,  three  
+datasets  were  employed:  the Image  Processing  Place  database  [24], the Landsat  Program  [25], and the Cancer  Imaging  Archive  (TCIA)  
+[26]. These  datasets  provide  diverse  images  with  varying  resolutions,  textures,  and structural  characteristics,  enabling  broad  evalu -
+ation  under  different  visual  conditions.
+The use of diverse  reference  datasets  can improve  practical  adaptability.  For example,  satellite  video  sequences  may  benefit  from  
+reference  blocks  generated  from  remote-sensing  datasets  such  as Landsat,  whereas  medical  video  sequences  may  achieve  improved  
+matching  performance  using  medical  imaging  repositories  such  as TCIA.  Such  domain-oriented  datasets  increase  the probability  of 
+structural  similarity  between  input  and reference  blocks,  thereby  improving  matching  efficiency  and reconstruction  quality.  Never -
+theless,  the proposed  framework  is not restricted  to specific  datasets,  since  the reference  block  generation  stage  can operate  on any 
+sufficiently  large  and diverse  image  collection.  Therefore,  domain-specific  datasets  are optional  and primarily  intended  to increase  
+matching  probability.  Even  when  general-purpose  image  databases  are used,  the proposed  method  maintains  stable  compression  and
+Fig. 3. Sample  reference  images  from  the three  datasets  used  for reference  block  construction:  (a) Image  Processing  Place  database,  (b) Landsat  
+Program,  and (c) Cancer  Imaging  Archive  (TCIA).H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+10 
+--- PAGE 11 ---
+reconstruction  performance  through  variance-guided  grouping  and adaptive  block  matching.  Sample  reference  images  from  the three  
+datasets  are presented  in Fig. 3(a)–3(c).
+In addition,  several  grayscale  AVI test videos  from  the MATLAB  video  dataset  and Derf ’s Test Media  Collection  (Xiph.org)  [27] 
+were  used.  These  sequences  include  low-,  moderate-,  and high-motion  content,  enabling  evaluation  under  different  temporal  condi -
+tions.  Sample  frames  corresponding  to the first frame  of each  sequence  are shown  in Fig. 4.
+The proposed  algorithm  was implemented  in MATLAB  R2021b  and evaluated  on a laptop  equipped  with  an Intel® Core ™ i7–1355  
+U processor  (1.70  GHz),  16 GB RAM,  and Windows  11. All experiments  were  executed  using  CPU  processing  only,  without  GPU  ac-
+celeration,  to ensure  consistent  and reproducible  computational  evaluation.
+4.1. Evaluation  metrics
+To comprehensively  evaluate  the proposed  video  compression  and security  framework,  several  standard  performance  metrics  are 
+employed.  These  metrics  assess  both  compression  efficiency  and reconstructed  video  quality.  Specifically,  the evaluation  includes  the 
+compression  ratio  and data-saving  percentage  to measure  transmission  reduction,  as well as the peak  signal-to-noise  ratio  (PSNR)  and 
+structural  similarity  index  (SSIM)  to evaluate  reconstruction  quality.  In addition,  computational  performance  is analyzed  through  
+encoding  and decoding  time  measurements.  Together,  these  metrics  provide  practical  insight  into the balance  achieved  by the pro-
+posed  framework  between  compression  efficiency,  visual  fidelity,  and real-time  processing  capability  across  videos  with  different  
+motion  characteristics.
+4.1.1.  Compression  ratio  (CR)
+The compression  ratio  reflects  the effectiveness  of representing  video  blocks  using  compact  indices  that reference  pre-generated  
+blocks.  The proposed  framework  exploits  both  spatial  and temporal  redundancy.  Let B total  denote  the total  number  of blocks  in the 
+video,  B spatial  the number  of blocks  requiring  spatial-domain  matching,  and B temporal  the number  of temporally  reused  blocks:
+B total   B spatial   B temporal  (19)
+Each  spatial  reference  requires  b r  ∇log 2 N∫ bits (N  total  reference  blocks),  while  temporally  reused  blocks  require  b 0 bits (1 bit). 
+If optional  mean-difference  compensation  is used,  additional  b Δ bits are included  for the affected  blocks  (B Δ ). Then,  the total  trans -
+mitted  bits are:
+B trans   B spatial  ⋅ b r  B temporal  ⋅ b 0  B Δ ⋅ b Δ (20)
+The overall  compression  ratio  is then  computed  as:
+CR overall   B total  ⋅ l ⋅ w ⋅ 8 
+B trans(21)
+and the corresponding  data  saving  percentage  is:
+Fig. 4. Representative  frames  from  the test video  sequences  used  in the experimental  evaluation.H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+11 
+--- PAGE 12 ---
+Saving  %  [
+11
+CR overall] 
+× 100 (22)
+4.1.1.1.  Practical  example.  Assume  a video  with  50,000  blocks  and a reference  dataset  of 16,000,000  blocks,  resulting  b r ≪ 24 bits.  
+Temporal  reuse  requires  1 bit per block  (b 0  1), and mean-difference  compensation  is negligible  for this example.  For moderate  
+motion  video,  assume  B spatial   10C 000 (20 %), and B temporal   40C 000 (80 %), so that:
+B trans   10C 000 ⋅ 24  40C 000 ⋅ 1  280C 000 bits
+B original   50C 000 ⋅ 10 ⋅ 10 ⋅ 8  40C 000C 000 bits
+CR overall  ≪ 143C Saving  ≪ 99B3%
+For the same  example,  if we consider  a fast-motion  video,  assume  B spatial   30C 000(60  %) and B temporal   20C 000(40  %) 
+B trans   30C 000 ⋅ 24  20C 000 ⋅ 1  740C 000 bits
+CR overall  ≪ 54C Saving  ≪ 98B1%
+These  examples  demonstrate  the impact  of temporal  redundancy  on compression  efficiency.  Moderate-motion  videos  achieve  very  
+high  compression  ratios  due to extensive  temporal  reuse,  while  high-motion  sequences  still maintain  substantial  data  reduction.
+4.1.2.  Peak  signal-to-noise  ratio  (PSNR)
+The reconstruction  quality  of the recovered  video  is evaluated  using  the peak  signal-to-noise  ratio  (PSNR),  which  measures  the 
+similarity  between  the original  video  viC xC y and the reconstructed  video  v r iC xC y on a frame-by-frame  basis  [28].
+For a given  frame  i, the mean  square  error  (MSE)  is computed  as:
+MSEi 1
+H × W ̂ H
+y1̂ W 
+x1viC xC y   v r iC xC y 2 (23)
+where  Hand Wdenote  the frame  height  and width,  respectively.  The PSNR  for the frame  i is then  defined  as:
+PSNRi  10log  10 [255 2
+MSEi] 
+(24)
+The average  PSNR  over  all Kframes  is computed  as:
+PSNR  avg 1
+K̂ K 
+i1PSNRi (25)
+In the proposed  framework,  PSNR  is primarily  influenced  by the accuracy  of spatial  block  matching  and the optional  mean -
+difference  compensation  mechanism  described  in Section  3.2.2 . Sequences  with  high  temporal  reuse  generally  preserve  higher  
+PSNR  values  because  they  involve  fewer  spatial  approximations,  whereas  highly  dynamic  scenes  may  experience  slight  degradation  
+depending  on motion  complexity  and dataset  coverage.
+4.1.3.  Structural  similarity  index  (SSIM)
+Although  PSNR  measures  pixel-level  distortion,  it does  not always  correspond  to perceived  visual  quality.  Therefore,  the structural  
+similarity  index  (SSIM)  is also employed  to evaluate  perceptual  fidelity.  SSIM  compares  luminance,  contrast,  and structural  infor -
+mation  between  the original  frame  viC xC y and the reconstructed  frame  v r iC xC y [29]. For frame  i, SSIM  is computed  as:
+SSIMi   
+2μ v μ v r  C 1 2σ vv r  C 2 )
+  μ 2
+v μ2
+vr  C 1 σ2
+v σ 2
+vr  C2 ) (26)  
+Where,  μ v and μ v r are the mean  intensities  of viC xC y and v riC xC y, σ 2
+vand σ 2
+vr are their  variances,  σ vv r is the covariance  between  them,
+C 1 and C 2 are small  constants  introduced  to stabilize  the division.
+SSIM  values  range  between  0 and 1, with  values  closer  to 1 indicating  better  perceptual  quality.  The average  SSIM  across  all frames  
+is computed  as:
+SSIM  avg 1
+K̂ K
+i1SSIMi (27)
+In the proposed  framework,  SSIM  is influenced  mainly  by how  effectively  the selected  reference  blocks  preserve  local  structural  
+patterns.  The variance-guided  grouping  strategy  contributes  to maintaining  structural  consistency,  particularly  in textured  regions.  In 
+addition,  optional  mean-difference  compensation  improves  luminance  consistency  in challenging  areas,  positively  affecting  both  PSNR  
+and SSIM  with  minimal  bitrate  overhead.H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+12 
+--- PAGE 13 ---
+4.1.4.  Computational  complexity  (Encoding  and decoding  time)
+The computational  performance  of the proposed  framework  is evaluated  using  encoding  time  (ET)  and decoding  time  (DT),  
+measured  as the average  processing  time  per frame  over  the entire  video  sequence.
+During  encoding,  the online  operations  include  temporal-domain  block  comparison,  variance  evaluation  for group  selection,  and 
+spatial-domain  matching  within  the selected  variance  group.  Since  reference  block  generation  and fusion  are performed  offline,  they  
+do not contribute  to real-time  complexity.  Consequently,  the encoding  time  mainly  depends  on block  size,  the number  of candidate  
+reference  blocks  per group,  and the motion  characteristics  of the video.  Sequences  with  high  temporal  redundancy  require  fewer  
+spatial  searches  and therefore  exhibit  lower  encoding  time.
+Decoding  is computationally  lightweight  and involves  only  temporal  block  copying,  reference  block  retrieval,  and optional  mean -
+difference  addition.  No motion  estimation,  transform  coding,  or iterative  optimization  is required.  Because  all reference  blocks  are pre-
+generated  and stored  locally,  decoding  mainly  involves  memory  access  and simple  arithmetic  operations,  resulting  in significantly  
+lower  and more  stable  decoding  time  compared  with  encoding.
+4.2. Performance  results
+To evaluate  the proposed  framework  under  different  motion  conditions,  three  benchmark  video  sequences  were  selected:  Rhinos,  
+Bus, and Football . The first two sequences  represent  low-to moderate-motion  content,  whereas  Football  contains  significant  motion  
+dynamics.  Fig. 5 presents  five consecutive  frames  from  each  sequence:  (a) Rhinos , (b) Bus, and (c) Football , illustrating  variations  in 
+temporal  activity  and structural  complexity.  These  examples  provide  visual  insight  into system  behavior,  while  the quantitative  results  
+reported  in this section  are averaged  over  30 video  sequences  to ensure  robust  evaluation  across  diverse  motion  conditions  and scene  
+characteristics.
+To illustrate  the effect  of block  size on reconstruction  quality,  the Rhinos  video  sequence  was selected  as a representative  example.  
+Fig. 6 presents  reconstructed  frames  obtained  using  different  block  sizes:  (a) 5 × 5, (b) 8 × 8, (c) 10 × 10, (d) 12 × 12, and (e) 15 × 15 
+pixels.  As observed,  smaller  block  sizes  generally  provide  more  accurate  structural  matching,  resulting  in improved  reconstruction  
+fidelity.
+The compression  performance  of the proposed  framework  is mainly  influenced  by block  size,  the proportion  of temporally  reused  
+blocks,  and the number  of blocks  requiring  quality  compensation.  Each  block  is encoded  either  as a single-bit  temporal  indicator  when  
+it matches  the previous  frame  or as a spatial  reference  index  when  temporal  similarity  is insufficient.  Temporal  blocks,  therefore,  
+require  minimal  transmission  cost,  while  spatial  blocks  require  ⌈log₂ N⌉ bits.
+Fig. 5. Five consecutive  frames  from  three  benchmark  videos  illustrating  different  motion  characteristics:  (a) Rhinos , (b) Bus, and (c) Football .H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+13 
+--- PAGE 14 ---
+The effective  compression  ratio  depends  on video  motion  characteristics.  Low-motion  sequences  contain  higher  temporal  redun -
+dancy,  whereas  high-motion  sequences  rely more  on spatial  matching.  In the experiments,  temporal  reuse  ratios  were  approximately  
+75–80 % for Rhinos , 60–65 % for Bus, and 30–40 % for Football .
+For a 10 × 10 block  size,  a spatial  index  requires  about  26 bits,  while  the original  block  contains  800 bits.  In the worst  case (no 
+temporal  reuse),  the compression  ratio  is approximately  30.7,  corresponding  to 96.7  % data  reduction.  This represents  the lower  bound  
+of performance  since  temporal  redundancy  is not exploited.
+In practical  cases,  temporal  reuse  significantly  improves  compression.  The achieved  compression  ratios  exceed  100 for Rhinos , 90 
+for Bus, and 50 for Football . Despite  reduced  redundancy  in high-motion  sequences,  the method  maintains  strong  compression  effi-
+ciency  across  all cases.
+The optional  quality  compensation  mechanism  introduces  a small  overhead  by transmitting  mean-difference  values  for blocks  
+below  a PSNR  threshold.  However,  fewer  than  6 % of blocks  (Rhinos),  8 % (Bus),  and 12 % (Football)  require  compensation.  This 
+results  in only  a slight  reduction  in compression  ratio,  while  improving  reconstruction  quality  by up to about  3 dB.
+Tables  1 and 2 further  validate  these  trends.  Without  compensation,  smaller  block  sizes  improve  PSNR  but increase  encoding  time  
+due to a higher  number  of blocks.  At 10 × 10 block  size,  PSNR  remains  above  30 dB with  real-time  encoding  performance  (below  30 ms 
+per frame).  With  compensation  enabled,  encoding  and decoding  time  slightly  increase,  but reconstruction  quality  improves  consis -
+tently  with  minimal  impact  on compression  efficiency.
+Table  3 presents  the performance  of the proposed  method  when  different  reference  datasets  are used  for generating  the reference  
+block  library.  In this experiment,  three  datasets  are considered:  Image  Processing  Place,  Landsat,  and TCIA,  while  maintaining  the 
+same  variance  grouping  configuration  of 50,000  reference  blocks  per group.  The purpose  of this comparison  is to examine  whether  the
+Fig. 6. Reconstructed  frame  of Rhinos.avi  at different  block  sizes:  (a) 5 × 5, (b) 8 × 8, (c) 10 × 10, (d) 12 × 12, and (e) 15 × 15.
+Table  1
+Performance  of the proposed  method  without  quality  compensation  for the test videos.
+Video  name Block  size (l, w) Avg.  PSNR(dB) Avg.  SSIM CR Saving  Percentage ET/frame  (msec) DT/frame  (msec)
+Rhinos 15,15 24.7713 0.8510 108.73 99.08  % 8.11 0.11
+12, 12 28.5935 0.8901 106.97 99.07  % 14.05 0.31
+10, 10 32.9082 0.9419 106.75 99.06  % 21.13 0.63
+8, 8 34.0697 0.9699 105.39 99.05  % 29.03 0.82
+5, 5 37.3334 0.9784 102.26 99.02  % 40.45 1.04
+Bus 15,15 23.9055 0.8282 101.62 99.02  % 9.59 0.19
+12, 12 28.1749 0.8769 99.05 98.99  % 15.95 0.43
+10, 10 31.8250 0.9510 98.47 98.98  % 23.38 0.61
+8, 8 33.4214 0.9700 97.89 98.98  % 34.24 0.92
+5, 5 35.8953 0.9882 97.21 98.97  % 42.91 1.57
+Football 15,15 24.4619 0.8423 72.66 98.62  % 14.05 0.21
+12, 12 29.7704 0.9150 68.05 98.53  % 21.21 0.35
+10, 10 32.6938 0.9493 65.25 98.47  % 29.10 0.77
+8, 8 34.8217 0.9682 65.21 98.47  % 40.92 1.08
+5, 5 34.0563 0.9815 66.72 98.50  % 52.83 1.84H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+14 
+--- PAGE 15 ---
+statistical  characteristics  of the reference  dataset  significantly  influence  the reconstruction  quality  of the proposed  framework.
+As observed  in Table  3, the obtained  PSNR  and SSIM  values  remain  very  close  across  the three  datasets  for the same  block  size 
+configuration.  The differences  between  the datasets  are relatively  small  and do not introduce  any noticeable  degradation  in visual  
+quality.  This behavior  indicates  that the reconstruction  performance  of the proposed  method  does  not rely on a specific  dataset  type,  
+but rather  on the statistical  diversity  of the reference  block  space  generated  during  the offline  preparation  stage.  This observation  can 
+be explained  by the design  of the reference  block  generation  process  described  in Section  3.2.1 . In that stage,  a large  pool  of reference  
+blocks  is constructed  and then  organized  through  variance-based  grouping  after  the fusion  process.  The grouping  strategy  clusters  
+blocks  with  similar  energy  distributions,  which  allows  the encoder  to efficiently  locate  structurally  compatible  reference  candidates  
+regardless  of the original  dataset  source.  Consequently,  as long  as the dataset  provides  sufficient  variability  in local  textures  and in-
+tensity  patterns,  the block-matching  stage  described  in Section  3.2.2  can identify  suitable  matches  for most  input  blocks.
+To further  validate  the effectiveness  of the proposed  framework,  the complete  set of test videos  is evaluated  using  average  PSNR,  
+average  SSIM,  average  ET, average  DT, average  CR, and percentage  of data  reduction.  The evaluation  is conducted  over  30 video  
+sequences  with  varying  motion  characteristics.  The reported  results  correspond  to variance-based  grouping  with  a group  size of 50,000  
+reference  blocks.  Table  4 summarizes  the overall  average  performance  obtained  under  this configuration.Table  2
+Performance  of the proposed  method  with  quality  compensation  for the test videos.
+Video  name Block  size (l, w) Avg.  PSNR(dB) Avg.  SSIM CR Saving  Percentage ET/frame  (msec) DT/frame  (msec)
+Rhinos 15,15 26.8631 0.8822 104.12 99.04  % 9.08 0.13
+12, 12 29.9735 0.9081 99.53 98.99  % 15.75 0.34
+10, 10 33.4027 0.9487 103.55 99.04  % 22.79 0.67
+8, 8 34.3742 0.9731 103.78 99.04  % 29.40 0.86
+5, 5 37.6470 0.9788 102.25 99.02  % 41.25 1.21
+Bus 15,15 26.5750 0.8607 89.42 98.88  % 9.59 0.19
+12, 12 29.3364 0.8792 94.10 98.94  % 19.16 0.51
+10, 10 32.3506 0.9555 95.54 98.95  % 25.02 0.61
+8, 8 34.1708 0.9749 94.02 98.94  % 36.55 0.98
+5, 5 36.3109 0.9895 96.24 98.96  % 43.77 1.72
+Football 15,15 25.6909 0.8602 65.39 98.47  % 16.94 0.21
+12, 12 31.5406 0.9302 61.25 98.36  % 23.77 0.38
+10, 10 33.7011 0.9511 60.73 98.36  % 36.22 0.84
+8, 8 35.6675 0.9687 62.95 98.41  % 44.33 1.40
+5, 5 36.5810 0.9872 62.69 98.41  % 57.92 1.87
+Table  3
+Performance  comparison  of the proposed  method  using  different  reference  datasets.
+Video  name Block  size (l, w) Image  Processing  Place  dataset Landsat  dataset TCIA  dataset
+Avg.  PSNR(dB) Avg.  SSIM Avg.  PSNR(dB) Avg.  SSIM Avg.  PSNR(dB) Avg.  SSIM
+Rhinos 15,15 24.7713 0.8510 23.8971 0.8582 24.0592 0.8625
+12, 12 28.5935 0.8901 26.6882 0.8911 27.1796 0.8957
+10, 10 32.9082 0.9419 31.5744 0.9255 32.1175 0.9375
+8, 8 34.0697 0.9699 34.1411 0.9663 33.9287 0.9674
+5, 5 37.3334 0.9784 36.9075 0.9771 37.5425 0.9905
+Bus 15,15 23.9055 0.8282 23.2503 0.8241 24.4451 0.8335
+12, 12 28.1749 0.8769 27.3695 0.8750 27.9641 0.8725
+10, 10 31.8250 0.9510 31.1255 0.9487 31.2507 0.9392
+8, 8 33.4214 0.9700 33.7286 0.9732 34.0027 0.9796
+5, 5 35.8953 0.9882 36.1953 0.9921 36.1205 0.9895
+Football 15,15 24.4619 0.8423 22.8494 0.8250 23.6950 0.8398
+12, 12 29.7704 0.9150 28.5755 0.9112 28.5548 0.9139
+10, 10 32.6938 0.9493 32.2252 0.9486 32.7781 0.9552
+8, 8 34.8217 0.9682 33.6881 0.9687 34.5296 0.9607
+5, 5 34.0563 0.9815 36.2997 0.9915 35.7723 0.9891
+Table  4
+Average  performance  results  over  30 test videos  using  the proposed  method.
+No. of Tested  
+videosBlock  size (l, 
+w)Avg.  PSNR  
+(dB)Avg.
+SSIMAvg.  ET/Frame  
+(msec)Avg.  DT/Frame  
+(msec)Avg.
+CRPercentage  of the compressed  
+data(%)
+30 15,15 25.4720 0.8593 11.32 0.28 107.7 99.07
+12, 12 28.9336 0.9387 17.48 0.47 105.2 99.05
+10, 10 32.5300 0.9679 28.02 0.63 103.4 99.03
+8, 8 34.8920 0.9844 39.83 1.27 97.45 98.97
+5, 5 36.3852 0.9908 48.79 1.81 94.87 98.95H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+15 
+--- PAGE 16 ---
+As shown  in Table  4, decreasing  the block  size improves  reconstruction  quality,  reflected  by higher  PSNR  and SSIM  values.  
+However,  this also increases  encoding  time  due to the larger  number  of block-matching  operations.  In contrast,  larger  block  sizes  
+achieve  higher  compression  ratios,  reaching  approximately  107 at a block  size of 15 × 15, while  maintaining  acceptable  reconstruction  
+quality.  These  results  highlight  the inherent  trade-off  between  compression  efficiency,  reconstruction  quality,  and computational  cost.  
+To analyze  the impact  of variance  grouping,  Fig. 7 presents  the relationship  between  block  size and average  PSNR  and encoding  
+time  (ET)  for different  group  configurations  (25,000,  50,000,  75,000,  and 100,000  reference  blocks  per group),  averaged  over  ten 
+video  sequences  with  varying  motion  characteristics.  Block  sizes  ranging  from  25 to 225 pixels  per block  are considered.
+As described  in Section  3.2.1 , variance  grouping  reduces  the spatial  search  space  by limiting  candidate  reference  blocks  to N/Q.  
+Consequently,  smaller  group  sizes  reduce  the number  of similarity  computations,  significantly  decreasing  encoding  time,  as shown  in 
+Fig. 7(b). Conversely,  larger  groups  increase  the search  space,  slightly  improving  PSNR  due to a higher  probability  of better  block  
+matches,  as illustrated  in Fig. 7(a).
+The decoding  time  remains  nearly  constant  for all configurations  since  reconstruction  only  involves  retrieving  the reference  block  
+index  without  performing  any search  operations,  as explained  in Section  3.3.l. The results  show  that variance  grouping  provides  a 
+controllable  trade-off  between  encoding  complexity  and reconstruction  quality.  A moderate  group  size (e.g.,  50,000  blocks  per group)  
+offers  a balanced  compromise  between  computational  efficiency  and visual  performance.
+To analyze  the influence  of the temporal  matching  threshold  on system  performance,  additional  experiments  were  conducted  by 
+varying  the threshold  δ used  in the temporal-domain  matching  condition  in Section  3.2.2 . In the previous  experiments,  the threshold  
+was set to v  0B5, corresponding  to δ  0B5 × l × w, which  provided  a balanced  trade-off  between  reconstruction  quality  and 
+computational  efficiency.  Fig. 8 shows  the effect  of different  threshold  values  on average  PSNR  and encoding  time  (ET)  for various  
+block  sizes.  As the threshold  increases,  more  blocks  satisfy  the temporal  similarity  condition  in Eq. (11), resulting  in greater  temporal  
+reuse  and fewer  spatial  matching  operations.  This reduces  encoding  time,  as shown  in Fig. 8(b). However,  higher  threshold  values  also 
+increase  the likelihood  of incorrect  temporal  matches,  which  introduce  reconstruction  errors  and reduce  PSNR,  as shown  in Fig. 8(a). 
+Overall,  the results  confirm  that the temporal  threshold  controls  a clear  trade-off  between  encoding  complexity  and reconstruction  
+quality.  A moderate  value  such  as v  0B5 provides  a good  balance  between  efficient  temporal  reuse  and acceptable  visual  fidelity.
+4.3. Security  analysis
+The proposed  framework  integrates  compression  and structural  security  within  a unified  deterministic  reconstruction  scheme.  
+Unlike  conventional  encryption  methods  that operate  directly  on pixel  values,  the proposed  approach  transmits  only  reference  indices  
+derived  from  a privately  generated  fused  reference  space.  Consequently,  security  relies  on synchronized  deterministic  reference  
+regeneration  using  securely  shared  parameters  rather  than  direct  pixel-domain  encryption.  These  parameters  are exchanged  once  
+during  session  initialization  using  a standard  secure  key establishment  protocol  (e.g.,  Diffie –Hellman).  No additional  secret  infor -
+mation  is transmitted  during  online  encoding.
+To evaluate  robustness,  the security  analysis  considers  three  aspects:  key-space  strength,  statistical  distribution  behavior,  and 
+entropy-based  randomness.
+4.3.1.  Key space  and structural  security
+The security  of the proposed  framework  depends  on a limited  set of shared  parameters,  including:
+≡ selected  reference  dataset  (s),
+≡ number  of variance  groups  Q,
+Fig. 7. Effect  of variance  group  size on system  performance:  (a) reconstructed  video  quality  (PSNR)  versus  block  size,  and (b) encoding  time  (ET)  
+versus  block  size.H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+16 
+--- PAGE 17 ---
+≡ seed  S b for paired-index  generation,
+≡ seed  S α for fusion-coefficient  generation,
+≡ fusion  coefficient  bounds  α min C α max  when  configurable.
+No pairing  indices,  fusion  weights,  or grouping  information  are transmitted  during  online  encoding.  Both  encoder  and decoder  
+independently  regenerate  identical  fused  reference  blocks  using  the shared  seeds  and dataset  configuration.
+Assuming:
+≡ S b and S α are independent  128-bit  secure  seeds,
+≡ 20 selectable  reference  datasets,
+≡ 1 ≼ Q ≼ 250,
+≡ 2500  admissible  fusion-bound  configurations,
+The effective  key space  becomes:
+K total   2 128 × 2 128 × 20 × 250 × 2500
+which  can be approximated  as:
+Fig. 8. Effect  of temporal  matching  threshold  δEl × w on system  performance:  (a) PSNR  versus  block  size for different  threshold  values,  and (b) 
+encoding  time  (ET)  versus  block  size.
+Fig. 9. Visual  Representation  of the histogram  distributions  for the original  and encrypted  test frames  of Rhinos  (left),  (center),  and Bus 
+(right)  sequences.H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+17 
+--- PAGE 18 ---
+K total  ≪ 2 279
+This key space  significantly  exceeds  common  cryptographic  security  requirements,  making  brute-force  attacks  computationally  
+infeasible.  The dominant  entropy  contribution  originates  from  the two independent  128-bit  seeds,  while  the remaining  parameters  
+further  enlarge  the configuration  space  without  increasing  transmission  overhead.
+Moreover,  knowledge  of the transmitted  Correlation  Matrix  (CM)  alone  is insufficient  for reconstruction.  Without  the correct  
+datasets  and shared  seeds,  the fused  reference  blocks  cannot  be regenerated,  rendering  the transmitted  indices  structurally  
+meaningless.
+4.3.2.  Statistical  distribution  analysis
+To evaluate  statistical  behavior,  histograms  are constructed  from  the transmitted  CM index  stream.  Unlike  conventional  image  
+transmission,  the proposed  method  transmits  reference  indices  rather  than  pixel  intensities,  producing  fundamentally  different  sta-
+tistical  characteristics.
+Fig. 9 presents  representative  histogram  distributions  for frames  from  the Rhinos,  Bus, and Football  sequences.  The original  frames  
+exhibit  non-uniform  grayscale  distributions  related  to scene  content,  whereas  the transmitted  index  histograms  show  near-uniform  
+distributions  across  the reference  space.
+This behavior  indicates  that deterministic  fusion  and variance  grouping  effectively  diversify  the transmitted  indices  and reduce  
+statistical  correlation  with  the original  video  content.  Consequently,  the transmitted  data  do not reveal  meaningful  structural  infor -
+mation  without  access  to the shared  reference  generation  process,  providing  resistance  against  histogram-based  inference  and sta-
+tistical  reconstruction  attacks.
+4.3.3.  Approximate  entropy  analysis
+While  histogram  uniformity  provides  visual  evidence  of statistical  concealment,  Approximate  Entropy  (ApEn)  [30] is employed  as a 
+quantitative  measure  of randomness  and unpredictability  within  the transmitted  sequence.
+Given  a sequence  u1C u2C …C un, vectors  of length  m are defined  as:
+X m 
+i uiC ui  1C …C ui  m   1C for 1 ≼ i ≼ n   m  1B (28)
+For a tolerance  r, the following  quantity  is computed:
+Cm
+ir number  ofX m 
+jsuch  that d (
+X m
+i CX m 
+j) 
+≼ r
+n   m  1(29)
+where  d ⋅ denotes  a distance  metric,  typically  the maximum  norm.  Then,
+ϕ m r 1
+n   m  1̂n  m1
+i1lnCm
+ir (30)
+The Approximate  Entropy  is defined  as:
+ApEnmC rC n  ϕ m r   ϕ m1 r (31)
+For an ideally  random  binary  sequence,  ApEn approaches  the theoretical  upper  bound  ln 2 ≪ 0B6931.
+In this work,  ApEn  is computed  from  the transmitted  CM index  stream.  Table  5 presents  representative  results  for selected  frames  of 
+the Rhinos  sequence  under  different  block  sizes.  The obtained  values  range  approximately  between  0.60  and 0.65,  indicating  a high  
+degree  of randomness  and unpredictability  in the transmitted  indices.
+It is also observed  that smaller  block  sizes  produce  slightly  higher  ApEn  values.  This is because  smaller  blocks  increase  the number  
+of matching  operations  and consequently  increase  index  variability  within  the fused  reference  space.
+In general,  the large  key space,  near-uniform  index  distribution,  and high  approximate  entropy  values  demonstrate  that the pro-
+posed  framework  provides  strong  resistance  against  brute-force  and statistical  inference  attacks  while  preserving  deterministic  syn-
+chronization  between  encoder  and decoder.
+Table  5
+Approximate  Entropy  of the encrypted  video  (Rhinos.avi).
+Frame  index Block  Size
+15, 15 12, 12 10, 10 8, 8 5, 5
+1 0.6423 0.6545 0.6577 0.6694 0.6809
+12 0.6308 0.6413 0.6541 0.6533 0.6713
+43 0.6163 0.6359 0.6411 0.6489 0.6619
+98 0.6497 0.6604 0.6693 0.6728 0.6824
+110 0.6440 0.6576 0.6635 0.6697 0.6801H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+18 
+--- PAGE 19 ---
+4.4. Comparison  with related  work
+To evaluate  the effectiveness  of the proposed  framework,  a comparative  analysis  is conducted  against  conventional  video  codecs,  
+including  H.264  and H.265  [3], as well as several  integrated  compression –encryption  approaches,  including  Sethi  et al. [16], Cidjeu  
+et al. [17], Karmakar  et al. [20], the autoencoder –TD-CNN  method  [21], Sujatha  et al. [22], and the encryption-oriented  schemes  of 
+Hosny  et al. [14] and Shi et al. [15]. The comparison  considers  reconstruction  quality  (PSNR),  compression  ratio  (CR),  percentage  of 
+data  reduction,  computational  performance,  and key-space  security.
+While  most  existing  methods  primarily  emphasize  either  compression  efficiency  or encryption  strength,  the proposed  framework  
+jointly  achieves  high  compression  performance  and structural  security  within  a single-stage  processing  architecture.  This integration  
+provides  practical  advantages  for bandwidth-constrained  and secure  multimedia  transmission  environments.
+Table  6 summarizes  the comparative  results  in terms  of average  PSNR,  compression  ratio,  data  saving  percentage,  and security  
+integration.  The results  show  that although  methods  such  as H.264,  H.265,  and the autoencoder –TD-CNN  framework  achieve  higher  
+PSNR  values,  they  generally  provide  lower  compression  efficiency  or require  substantially  higher  computational  complexity.  In 
+contrast,  the proposed  method  achieves  an average  compression  ratio  of 107.7  at a block  size of 15 × 15 pixels,  corresponding  to 99.07
+% data  reduction,  while  simultaneously  providing  integrated  security  within  a single  processing  stage.
+The computational  efficiency  of the proposed  framework  is evaluated  in terms  of encoding  and decoding  time.  Owing  to the 
+variance-based  grouping  strategy  and compact  block-index  representation,  the method  achieves  low computational  complexity  while  
+simultaneously  performing  compression  and security  within  a single  processing  stage.  In contrast,  many  existing  approaches  employ  
+separate  compression  and encryption  stages,  increasing  processing  overhead  and latency.  For example,  the framework  of Sethi  et al. 
+[16] requires  approximately  46 ms for compression  and an additional  33 ms for encryption,  while  deep-learning-based  approaches  
+such  as the autoencoder –TD-CNN  method  [21] typically  require  higher  computational  resources  and hardware  acceleration.  By 
+comparison,  the proposed  framework  achieves  average  encoding  times  between  approximately  11 ms and 49 ms per frame,  depending  
+on block  size,  whereas  the average  decoding  time  remains  below  1 ms per frame  due to the simplified  reconstruction  process  based  on 
+direct  index  mapping  rather  than  inverse  transforms  or decryption  operations.  These  results  demonstrate  that the proposed  framework  
+provides  an effective  balance  between  compression  efficiency,  computational  complexity,  and integrated  security,  making  it suitable  
+for real-time  and resource-constrained  multimedia  applications.
+The security  strength  of the proposed  framework  is characterized  by an effective  key space  of approximately  2 279 , generated  from  
+the reference-generation  seeds  and randomized  index  mapping.  Although  this value  is smaller  than  the theoretical  key spaces  reported  
+in encryption-oriented  methods  such  as Hosny  et al. [14] and Shi et al. [15], as shown  in Table  7, those  methods  focus  solely  on 
+encryption  and do not incorporate  compression,  requiring  the full video  stream  to be processed  and encrypted  frame  by frame.  In 
+contrast,  the proposed  framework  combines  compression  and structural  security  in a single  representation  process.  Furthermore,  
+reconstruction  remains  infeasible  without  access  to the reference  datasets  and deterministic  generation  parameters.  It is also important  
+to note  that the reported  2 279 value  represents  a conservative  estimate  based  only  on the primary  seed  parameters,  while  additional  
+optional  configuration  parameters  can further  enlarge  the effective  security  space.  Since  key spaces  larger  than  2 128 are generally  
+considered  resistant  to practical  brute-force  attacks,  the proposed  framework  substantially  exceeds  standard  security  requirements  
+while  maintaining  high  compression  capability  and low decoding  complexity.
+In summary,  the proposed  framework  achieves  an effective  balance  between  compression  efficiency,  reconstruction  quality,  
+computational  complexity,  and security.  Unlike  conventional  multi-stage  approaches,  the method  integrates  compression  and struc -
+tural  security  within  a single  processing  stage  while  maintaining  high  compression  ratios,  acceptable  visual  quality,  and low 
+computational  overhead,  making  it suitable  for real-time  and bandwidth-constrained  video  applications.
+5. Conclusion
+This paper  presented  a spatial –temporal  block-matching  framework  for simultaneous  video  compression  and intrinsic  content  
+protection.  The proposed  method  represents  video  frames  using  indices  associated  with  pre-shared  reference  blocks,  enabling  
+compression  and security  to be integrated  within  a single  processing  stage  without  requiring  a separate  encryption  layer.  By trans -
+mitting  randomized  reference  indices  instead  of raw pixel  values,  the framework  substantially  reduces  transmitted  or stored  data  while  
+inherently  protecting  visual  content.
+Experimental  results  demonstrate  that the proposed  scheme  achieves  high  compression  efficiency,  providing  data  savings  of 
+approximately  99 % while  maintaining  reconstruction  quality  above  31 dB PSNR  for moderate  block  sizes.  The decoding  process  
+requires  less than  a millisecond  per frame  on average,  supporting  efficient  real-time  reconstruction.  The results  also show  that suf-
+ficiently  large  and diverse  reference  datasets  enable  reliable  block  matching  even  when  the reference  images  originate  from  different  
+domains.
+In addition,  the experiments  highlight  the influence  of several  design  parameters  on overall  system  performance.  A variance-group  
+size of approximately  50,000  blocks  per group  provides  a good  balance  between  search  efficiency  and reconstruction  quality,  while  
+block  sizes  around  10 × 10 pixels  offer  an effective  compromise  between  compression  ratio  and visual  fidelity.  Larger  block  sizes  
+further  improve  compression  efficiency  at the expense  of reconstruction  quality.
+Overall,  the proposed  framework  achieves  a practical  balance  between  compression  efficiency,  computational  complexity,  and 
+structural  security,  making  it suitable  for secure  multimedia  transmission  in bandwidth-constrained  environments.  Future  work  will 
+investigate  adaptive  reference  dataset  selection,  dynamic  threshold  optimization,  and hardware-oriented  implementations  to furtherH.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+19 
+--- PAGE 20 ---
+improve  scalability  and real-time  performance.
+Declaration  of generative  AI and AI-assisted  technologies  in the writing  process
+During  the preparation  of this work,  the authors  used  ChatGPT  and Copilot  to improve  the readability  and language  quality  of parts  
+of the manuscript.  After  using  these  tools,  the authors  reviewed  and edited  the content  as needed  and take full responsibility  for the 
+content  of the published  article.
+Funding
+No external  funding  was received  for this research.
+Author  contributions
+Haider  Ismael  Shahadi:  Conceptualization,  Methodology,  Supervision,  Writing  – Original  Draft.  
+Baneen  Q. Abd Ali: Implementation,  Data  Curation,  Validation.
+Wallaa  Yaseen  Younus:  Experimental  Analysis,  Visualization.
+Zainab  Rashid  Khudiar:  Result  Interpretation,  review.
+Manaf  Mohammed  Ali Alhaidery:  Review,  Editing,  and Result  Interpretation.
+Declaration  of competing  interest
+The authors  declare  that they  have  no known  competing  financial  interests  or personal  relationships  that could  have  appeared  to 
+influence  the work  reported  in this paper.
+The author  is an Editorial  Board  Member/Editor-in-Chief/Associate  Editor/Guest  Editor  for this journal  and was not involved  in the 
+editorial  review  or the decision  to publish  this article.
+Data  availability
+Data  will be made  available  on request.
+References
+[1] El-Shafai  W, Mesrega  AK, Ahmed  HEH,  El-Bahnasawy  NA, Abd El-Samie  FE. An efficient  multimedia  compression-encryption  scheme  using  Latin  squares  for
+securing  internet-of-things  networks.  J Inf Secur  Appl  2022;64:103039.  https://doi.org/10.1016/j.jisa.2021.103039 .
+[2] Abd Ali BQ, Shahadi  HI, Kod MS, Farhan  HR. Covert  VoIP  communication  based  on audio  steganography.  Int J Comput  Digit  Syst 2022;11(1):821 –30. https://
+doi.org/10.12785/IJCDS/110167 .
+[3] Malhotra  M, Singh  AV, Matam  R. Comparative  performance  issues  with  H.264  vs H.265.  In: Proceedings  of the 27th  international  conference  on computer  and
+information  technology  (ICCIT);  2019.  p. 283–8. https://doi.org/10.1109/COMITCon.2019.8862207 .
+[4] Loukil  H, Mayet  AM. Hardware  implementation  and validation  of the fast variable  block  size motion  estimation  architecture  for HEVC  standard.  Multimed  Tools
+Appl  2023;82(30):46331 –49. https://doi.org/10.1007/s11042-023-15628-y .Table  6
+Comparative  analysis  of compression  efficiency,  visual  quality,  and security  integration.
+Method Year Avg.  PSNR  (dB) Avg.  CR Data  Saving% Security Notes
+H.264  [3] 2019 38.73 32.11 96.89 No Conventional  codec  
+H.265  [3] 2023 39.4 35.33 97.17 No Conventional  codec  
+Karmakar  et al. [20] 2021 38.76 36.72 97.28 Yes Two-stage  
+Sethi  et al. [16] 2022 24.49 10 90 Yes Two-stage  
+Cidjeu  et al. [17] 2023 - 87.5 98.86 Yes Two-stage  
+Autoencoder –TD-CNN  [21] 2024 34.5 42 97.6 Yes Two-stage  
+Sujatha  et al. [22] 2025 33.8 40 97.5 Yes Two-stage
+Proposed  Method  (15 × 15) ​ 25.47 107.7 99.07 Yes One-stage  
+Proposed  Method  (10 × 10) ​ 32.53 103.4 99.03 Yes One-stage
+Table  7
+Key space  comparison.
+Method Key Space Notes
+Hosny  et al. [14] 2⁵¹² Full-frame  block-based  encryption
+Shi et al. [15] 2⁶⁴⁰ Chaotic  encryption  on entire  frames
+Proposed  Method 2²⁷⁹ Randomized  reference  block  indices;  one-stage  compression  & securityH.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+20 
+--- PAGE 21 ---
+[5] Shahadi  HI, Jidin  R, Way  WH.  Concurrent  hardware  architecture  for dual-mode  audio  steganography  processor-based  FPGA.  Comput  Electr  Eng 2016;49:
+95–116.  https://doi.org/10.1016/j.compeleceng.2015.03.007 .
+[6] Shahadi  HI, Jidin  R, Way  WH.  High  performance  FPGA  architecture  for dual  mode  processor  of integer  Haar  lifting-based  wavelet  transform.  Int Rev Comput
+Softw  2013;8(9):2058 –67.
+[7] Kaur  K, Kaur  A, Gulzar  Y, Gandhi  V, Mir MS, Soomro  AB. IoT CCTV  video  security  optimization  using  selective  encryption  and compression.  Int J Adv Comput
+Sci Appl  2025;16(2).  https://doi.org/10.14569/IJACSA.2025.0160228 .
+[8] Al Ani M, Hammouri  TA. Video  compression  algorithm  based  on frame  difference  approaches.  Int J Soft Comput  2011;2(4):67 –79. https://doi.org/10.5121/
+ijsc.2011.2407 .
+[9] Saini  DKJB,  Kamble  SD, Shankar  R, Tripathi  DKDP.  Fractal  video  compression  for IoT-based  smart  cities  applications  using  motion  vector  estimation.  Meas  Sens
+2023;26:100698.  https://doi.org/10.1016/j.measen.2023.100698 .
+[10]  Nandhini  SA, Radha  S. Efficient  compressed  sensing-based  security  approach  for video  surveillance  application  in wireless  multimedia  sensor  networks.  Comput  
+Electr  Eng 2017;60:175 –92. https://doi.org/10.1016/j.compeleceng.2017.01.027 .
+[11]  Jiao Y, Zhang  Z, Li Z, Li Z, Li X, Liu J. A robust  coverless  image-synthesized  video  steganography  based  on asymmetric  structure.  J Vis Commun  Image  Represent  
+2024;104:104303.  https://doi.org/10.1016/j.jvcir.2024.104303 .
+[12]  Li N, Qin J, Xiang  X, Tan Y. Robust  coverless  video  steganography  based  on pose  estimation  and object  tracking.  J Inf Secur  Appl  2024;87:103912.  https://doi.  
+org/10.1016/j.jisa.2024.103912 .
+[13]  Aribilola  I, Lee B, Asghar  MN.  Pixel  tampering  detection  in encrypted  surveillance  videos  on resource-constrained  devices.  Internet  Things  2024;25:101058.  
+https://doi.org/10.1016/j.iot.2023.101058 .
+[14]  Hosny  KM, Zaki  MA, Lashin  NA, et al. Fast colored  video  encryption  using  block  scrambling  and multi-key  generation.  Vis Comput  2023;39:6041 –72. https://  
+doi.org/10.1007/s00371-022-02711-y .
+[15]  Shi FF, Li T, Hu HY, Li YF, Shan  D, Jiang  D. Heterogeneous  parallel  computing-based  real-time  chaotic  video  encryption  and its application  to drone-oriented  
+secure  communication.  Chaos  Solit  Fractals  2024;181:114681.  https://doi.org/10.1016/j.chaos.2024.114681 .
+[16]  Sethi  J, Bhaumik  J, Chowdhury  A. Joint  video  compression  and encryption  using  parallel  compressive  sensing  and improved  chaotic  maps.  Digit  Signal  Process  
+2022;130:103746.  https://doi.org/10.1016/j.dsp.2022.103746 .
+[17]  Cidjeu  D, Tchappi  I, Najjar  A, Mualla  Y, Galland  S. Elliptic-curve  based  crypto-compression  scheme  for medical  videos  in connected  ambulance.  Procedia  
+Comput  Sci 2023;220:545 –52. https://doi.org/10.1016/j.procs.2023.03.069 .
+[18]  Elhachi  H, Labiod  MA, Boumehrez  F, Redadaa  S. Enhancing  real-time  mobile  health  video  streams:  a cross-layer  region-of-interest  based  approach.  Comput  
+Netw  2025;257:111014.  https://doi.org/10.1016/j.comnet.2024.111014 .
+[19]  Yadav  S, et al. Design  of a lightweight  compressed  video  stream-based  patient  activity  monitoring  system.  Comput  Mater  Contin  2024;78(1):1253 –74. https://  
+doi.org/10.32604/cmc.2023.042869 .
+[20]  Karmakar  J, Pathak  A, Nandi  D, Mandal  MK. Sparse  representation  based  compressive  video  encryption  using  hyper-chaos  and DNA  coding.  Digit  Signal  Process  
+2021;117:103143.  https://doi.org/10.1016/j.dsp.2021.103143 .
+[21]  Sujatha  E, Devi  RS, Raju  DN, Indumathy  T. A video  compression  and encryption  technique  using  autoencoder  and chaotic  neural  network.  In: Proceedings  of the 
+27th  international  conference  on computer  and information  technology  (ICCIT);  2024.  https://doi.org/10.1109/ICCIT64611.2024.11022359 .
+[22]  Sujatha  E, Devi  RS, Raju  DN, Indumathy  T. Utilizing  discrete  cosine  transform  for video  compression  and encryption:  an algorithmic  approach.  In: Congress  on 
+smart  computing  technologies  (CSCT  2024),  smart  innovation,  systems  and technologies121.  Springer;  2025.  https://doi.org/10.1007/978-981-96-6254-8_4 .
+[23]  Chiang  CK, Lin YD, Hwang  RH, Lin PC, Chang  SY, Li HT. Imperceptible  adversarial  attack  via spectral  sensitivity  of human  visual  system.  Multimed  Tools  Appl  
+2024;83(20):59291 –315.  https://doi.org/10.1007/s11042-023-17750-3 .
+[24]  R.C. Gonzalez,  R.E. Woods,  Image  databases  for digital  image  processing,  image  (IN) process  place.  https://www.imageprocessingplace.com/root_files_V3/  
+image_databases.htm .
+[25]  NASA/USGS,  LANDSAT  program.  https://science.nasa.gov/mission/landsat/ .
+[26]  Clark  K, Vendt  B, Smith  K, Freymann  J, Kirby  J, Koppel  P, et al. The Cancer  Imaging  Archive  (TCIA):  maintaining  and operating  a public  information  repository.  
+J Digit  Imaging  2013;26(6):1045 –57. https://doi.org/10.1007/s10278-013-9622-7 .
+[27]  Xiph.org  Foundation,  Xiph.Org  video  test media.  https://media.xiph.org/video/derf/?utm_source .
+[28]  Shahadi  HI, Al-Allaq  ZJ, Albattat  HJ. Efficient  denoising  approach  based  Eulerian  video  magnification  for colour  and motion  variations.  Int J Electr  Comput  Eng 
+2020;10(5):4701.  https://doi.org/10.11591/ijece.v10i5.pp4701-4711 .
+[29]  Wang  Z, Bovik  AC, Sheikh  HR, Simoncelli  EP. Image  quality  assessment:  from  error  visibility  to structural  similarity.  IEEE  Trans  Image  Process  2004;13(4):  
+600–12. https://doi.org/10.1109/TIP.2003.819861 .
+[30]  Pincus  SM. Approximate  entropy  as a measure  of system  complexity.  Proc  Natl Acad  Sci USA  1991;88(6):2297 –301.  https://doi.org/10.1073/pnas.88.6.2297 .H.I. Shahadi  et al. Computers  and Electrical  Engineering  137 (2026)  111259  
+21 

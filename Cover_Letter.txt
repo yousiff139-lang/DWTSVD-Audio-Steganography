@@ -1,0 +1,23 @@
+Dear Editor-in-Chief,
+
+I am writing to submit our original research manuscript entitled "A DUAL-MODE AUDIO STEGANOGRAPHY FRAMEWORK COMBINING DWT-SVD AND ADAPTIVE LSB WITH CRYPTOGRAPHIC PERMUTATION" for consideration for publication in Advances in Knowledge-Based Systems, Data Science, and Cybersecurity.
+
+In this manuscript, my co-author (Prof. Haider I. Shahadi) and I introduce a novel, dual-mode audio steganography framework that dynamically balances the traditional trade-off between payload capacity and acoustic robustness.
+
+Our primary contributions include:
+1. A Robust DWT-SVD Mode: We integrate Quantization Index Modulation (QIM) driven by MPEG-1 psychoacoustic masking and Reed-Solomon RS(100, 50) coding, allowing metadata to survive severe degradation (e.g., 15 dB AWGN, MP3, and Opus compression) while maintaining over 65 dB SNR.
+2. A High-Capacity Adaptive LSB Mode: For heavier data payloads, we introduce a three-level MSB-filtered stereo LSB technique capable of embedding 162.3 kbps with near-perfect imperceptibility (average PEAQ score of -0.2).
+3. Cryptographic Security: To defeat statistical detection like Sample Pair Analysis and CNN-based steganalysis, embedding locations are scattered using a 256-bit ChaCha20 keystream permutation.
+
+We believe that our hybrid approach aligns perfectly with the scope of your journal, specifically within the fields of multimedia security and applied cryptography.
+
+We confirm that this manuscript is original, has not been published before, and is not currently being considered for publication elsewhere. All authors have approved the manuscript and agree with its submission to your journal.
+
+Thank you for your time and consideration. We look forward to your feedback.
+
+Sincerely,
+
+Karrar H. Ismail
+Computer Engineering Department, College of Engineering
+Mustansiriyah University, Baghdad, Iraq
+Email: en5023307@uomustansiriyah.edu.iq

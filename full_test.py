@@ -1,5 +1,6 @@
+import os
 import sys
-sys.path.insert(0, 'c:/Users/global-pc/Downloads/DWTSVD.Proj/backend')
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
 from stego_core import embed_data, extract_data
 import soundfile as sf
 import io

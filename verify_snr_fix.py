@@ -1,9 +1,10 @@
+import os
 """
 Verification test: Confirm the SNR fix works correctly.
 Tests encode→PCM_16→decode roundtrip with multiple audio types.
 """
 import sys
-sys.path.insert(0, 'c:/Users/global-pc/Downloads/DWTSVD.Proj/backend')
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
 
 import numpy as np
 import librosa

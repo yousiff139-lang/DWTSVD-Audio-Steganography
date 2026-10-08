@@ -11,10 +11,16 @@ Dear Editor and Reviewers,
 We thank the editor and reviewers for their thorough and constructive evaluation of our manuscript. The feedback has been invaluable in strengthening both the clarity and rigor of this work. Below, we provide a point-by-point response to each comment, detailing the specific changes made in the revised manuscript. All modifications are highlighted in the revised version.
 
 ═══════════════════════════════════════════════════════
-EDITORIAL DECISION (reproduced as required)
+EDITORIAL DECISION (reproduced verbatim as required)
 ═══════════════════════════════════════════════════════
 
-"MAJOR REVISION. Revise this article and resubmit. With the revised version, please submit a letter documenting point by point, your response to the reviewers' comments, and highlight in the manuscript any edits/revisions made. THE REVISED ARTICLE WILL UNDERGO RE-REVIEW. INCLUDE THIS EDITORIAL DECISION IN YOUR REBUTTAL LETTER."
+"MAJOR REVISION. Revise this article and resubmit. With the revised version, please submit a letter documenting point by point, your response to the reviewers' comments, and highlight in the manuscript any edits/revisions made. THE REVISED ARTICLE WILL UNDERGO RE-REVIEW. INCLUDE THIS EDITORIAL DECISION IN YOUR REBUTTAL LETTER.
+Inclusion of the editorial decision is mandatory.
+Provide your revised manuscript in 7 days i.e., till 8th August.
+Thank You.
+Priya Y.
+Journal Manager
+Advances in Knowledge-Base (https://cybersecurityjournal.info/)"
 
 ═══════════════════════════════════════════════════════
 RESPONSE TO REVIEWER 1 (Comment 1)

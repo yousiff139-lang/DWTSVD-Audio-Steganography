@@ -71,7 +71,19 @@ While Fast Fourier Transform (FFT) is great for analyzing static frequencies, th
 
 ---
 
-## Slide 6: The User Experience
+## Slide 6: Overcoming the Quantization Crisis
+### Robustness via Error Correction
+
+**The Problem:**
+Saving the modified DWT-SVD audio to 16-bit PCM format causes minor float rounding errors. This "quantization noise" subtly corrupts our hidden singular values, garbling the extracted text.
+
+**The Fix:**
+1. **Refined QIM Step**: We optimized the QIM $\Delta$ levels (dialing from broader steps like `0.05` down to high-fidelity steps like `0.01` or `0.02`) to perfectly balance an SNR > 50dB with noise-floor penetration.
+2. **Reed-Solomon $RS(50)$**: We wrapped the payload in a heavy Reed-Solomon error-correction layer. Even if the PCM rounding corrupts multiple symbols per block, the Reed-Solomon decoder mathematically regenerates the lost text perfectly.
+
+---
+
+## Slide 7: The User Experience
 ### Premium Design for Complex Engineering
 
 **Project Visuals:**
